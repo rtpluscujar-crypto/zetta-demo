@@ -767,11 +767,18 @@ localStorage.setItem("zetta_store_cache", JSON.stringify({ productos: storeState
           populateConfigForm();
         }
         if (showNotify) showToast("Catálogo actualizado en tiempo real", "success");
-      } catch (err) {
-        console.error(err);
-        showToast("No se pudo conectar con la nube. Verifica tu conexión.", "error");
-      } finally {
-        document.getElementById("loading-skeleton").classList.add("hidden");
+              } catch (err) {
+          console.error(err);
+          if (!storeState.productos || storeState.productos.length === 0) {
+            setTimeout(() => fetchStoreData(false), 2500);
+          } else if (showNotify) {
+            showToast("Sin conexión nueva; mostrando catálogo guardado.", "error");
+          }
+        } finally {
+          if (storeState.productos && storeState.productos.length > 0) {
+            document.getElementById("loading-skeleton").classList.add("hidden");
+          }
+
         if (refreshIcon) refreshIcon.classList.remove("animate-spin");
       }
     }
