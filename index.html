@@ -613,7 +613,7 @@
     // =========================================================================
     function updateDynamicManifest(name, logoUrl) {
       const iconSrc = (logoUrl && logoUrl.startsWith("http")) ? logoUrl :
-        "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="250">🛍️</text></svg>`);
+        "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="250">🛍️</text></svg>`)));
 
       const manifestObj = {
         name: name || "Delivery App",
