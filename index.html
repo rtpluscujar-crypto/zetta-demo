@@ -1571,7 +1571,8 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
     // =========================================================================
     // INICIALIZACIÓN
     // =========================================================================
-        document.addEventListener("DOMContentLoaded", () => {
+            function initZettaApp() {
+
       updateDynamicManifest("Delivery App", "");
       updateCartUI();
       fetchStoreData(false);
@@ -1588,7 +1589,13 @@ if (typeof fetchBCVRate === "function") fetchBCVRate();
         }
       });
 
-    });
+        }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initZettaApp);
+    } else {
+      initZettaApp();
+    }
+
 
   </script>
 </body>
