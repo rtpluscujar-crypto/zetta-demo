@@ -916,6 +916,12 @@ async function apiPost(payload) {
       }
       const msg = `¡Hola *${cfg.Nombre_Negocio || "Tienda"}*! 🔥 Quiero pedir la *PROMO DEL DÍA*:\n\n📌 *${cfg.Promo_Titulo}*\n💲 Precio: *${cfg.Promo_Precio}*\n\n¿Me indican cómo coordinar la entrega?`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+            cart = [];
+      saveCartStorage();
+      updateCartUI();
+      closeModal("cart-modal");
+      showToast("Pedido listo: presiona Enviar (➤) en WhatsApp", "success");
+
     }
 
     function renderBusinessFilters() {
@@ -1252,6 +1258,12 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
 
 
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(ticket)}`, "_blank");
+            cart = [];
+      saveCartStorage();
+      updateCartUI();
+      closeModal("cart-modal");
+      showToast("Pedido listo: presiona Enviar (➤) en WhatsApp", "success");
+
     }
 
     // =========================================================================
@@ -1569,6 +1581,13 @@ if (typeof fetchBCVRate === "function") fetchBCVRate();
           fetchStoreData(false);
         }
       }, 3000);
+            document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          document.getElementById("loading-skeleton").classList.add("hidden");
+          fetchStoreData(false);
+        }
+      });
+
     });
 
   </script>
