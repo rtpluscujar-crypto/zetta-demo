@@ -207,8 +207,13 @@
           </div>
         </div>
       </div>
+        <div class="flex gap-2 px-5 pb-3">
+          <button type="button" id="btn-mode-delivery" onclick="setDeliveryMode('Delivery')" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-900 text-white shadow-xs">🛵 Delivery</button>
+          <button type="button" id="btn-mode-retiro" onclick="setDeliveryMode('Retiro en Tienda')" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-600">🏪 Retiro en Tienda</button>
+        </div>
 
       <div class="p-5 border-t border-slate-100 bg-slate-50 space-y-3">
+      
         <div class="flex items-center justify-between text-base font-extrabold text-slate-900">
           <span>Total a pagar</span>
           <span id="cart-modal-total" class="text-2xl text-emerald-600">$0.00</span>
@@ -217,6 +222,32 @@
           <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.219-1.625-1.219-3.094s.766-2.188 1.047-2.484c.266-.297.594-.375.797-.375.203 0 .391.016.563.016.188 0 .422-.063.656.516.25.594.844 2.063.922 2.219.078.156.125.344.016.547-.094.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.797-.922 1.016-1.234.219-.313.422-.266.719-.156.297.109 1.875.891 2.203 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/></svg>
           Enviar Pedido por WhatsApp
         </button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL VISTA AMPLIADA DEL PRODUCTO -->
+  <div id="product-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="relative h-64 sm:h-72 bg-slate-100 shrink-0">
+        <img id="detail-img" src="" alt="Producto" class="w-full h-full object-cover" />
+        <button onclick="closeModal('product-detail-modal')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/75 text-white font-bold flex items-center justify-center">✕</button>
+        <span id="detail-cat" class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-slate-900/80 text-white text-xs font-bold"></span>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div>
+          <h3 id="detail-name" class="text-xl font-black text-slate-900"></h3>
+          <p id="detail-desc" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
+          <div class="flex justify-between text-sm"><span class="font-semibold text-slate-600">💵 Dólares (USD):</span><span id="detail-usd" class="font-black text-slate-900"></span></div>
+          <div id="detail-cop-box" class="flex justify-between text-sm"><span class="font-semibold text-amber-700">🇨🇴 Pesos (COP):</span><span id="detail-cop" class="font-extrabold text-amber-700"></span></div>
+          <div class="flex justify-between text-sm"><span class="font-semibold text-blue-700">🇻🇪 Bolívares (BCV):</span><span id="detail-bs" class="font-extrabold text-blue-700"></span></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">📝 Especificaciones para este producto (opcional)</label>
+          <input id="detail-note" type="text" placeholder="Ej: Sin cebolla, bien fría, salsa aparte..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-slate-900" />
+        </div>
+        <button id="detail-add-btn" onclick="addDetailToCart()" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">+ Agregar al Carrito</button>
       </div>
     </div>
   </div>
@@ -334,6 +365,31 @@
               </div>
               <input id="cfg-logo-url" type="text" oninput="syncPreview('cfg-logo-url','cfg-logo-preview')" placeholder="O pega una URL / Base64..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
             </div>
+          <!-- Monedas y Atención al Cliente -->
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="cfg-activar-cop" type="checkbox" class="w-4 h-4 rounded accent-slate-900" />
+              <span class="text-xs font-extrabold text-slate-800">Activar Pesos Colombianos (COP) — Zona Frontera</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tasa BCV (Bs) — Auto / Respaldo</label>
+                <input id="cfg-tasa-ven" type="number" step="0.01" placeholder="Se actualiza sola desde BCV" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tasa Peso (COP por 1 USD)</label>
+                <input id="cfg-tasa-cop" type="number" step="1" placeholder="Ej: 4100" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Horario de Atención</label>
+                <input id="cfg-horario" type="text" placeholder="Ej: Lun a Dom 9am - 10pm" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Teléfono Soporte / Reclamos</label>
+                <input id="cfg-soporte" type="text" placeholder="Ej: 0414-0000000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+              </div>
+            </div>
+          </div>
 
             <!-- Banner Upload + URL -->
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
@@ -945,26 +1001,36 @@ async function apiPost(payload) {
       grid.innerHTML = list.map(p => {
         const avail = isAvailable(p.Disponible);
         const imgSrc = p.Imagen_URL || FALLBACK_IMG;
-        const priceFmt = formatUSD(p.Precio_USD);
+                const cfg = storeState.configuracion || {};
+        const copOn = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
+        const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
+        const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
+        const rawUsd = parsePrice(p.Precio_USD);
+        const priceFmt = formatUSD(rawUsd);
+        const altPrice = copOn && tasaCop > 0
+          ? `<span class="block text-[11px] font-bold text-amber-700">$${Math.round(rawUsd * tasaCop).toLocaleString("es-CO")} COP</span>`
+          : (tasaVen > 0 ? `<span class="block text-[11px] font-bold text-blue-700">Bs. ${(rawUsd * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>` : "");
 
         return `
           <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col ${avail ? "" : "opacity-75"}">
-            <div class="relative h-36 sm:h-44 bg-slate-100 overflow-hidden">
+            <div onclick="openProductDetail('${escapeHtml(p.ID)}')" class="relative h-36 sm:h-44 bg-slate-100 overflow-hidden cursor-pointer">
               <img src="${escapeHtml(imgSrc)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(p.Nombre)}" class="w-full h-full object-cover ${avail ? "" : "grayscale"}" loading="lazy" />
               ${p.Categoria ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/75 backdrop-blur-sm text-white text-[10px] font-bold">${escapeHtml(p.Categoria)}</span>` : ""}
               ${!avail ? `<div class="absolute inset-0 bg-slate-900/50 flex items-center justify-center"><span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold uppercase tracking-wider shadow">Agotado</span></div>` : ""}
             </div>
             <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
-              <div>
+              <div onclick="openProductDetail('${escapeHtml(p.ID)}')" class="cursor-pointer">
                 <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug line-clamp-2">${escapeHtml(p.Nombre)}</h3>
                 ${p.Descripcion ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(p.Descripcion)}</p>` : ""}
               </div>
               <div class="pt-1 flex items-center justify-between gap-2">
-                <span class="text-base sm:text-lg font-black text-slate-900">${priceFmt}</span>
+                <div>
+                  <span class="text-base sm:text-lg font-black text-slate-900">${priceFmt}</span>
+                  ${altPrice}
+                </div>
                 ${avail
                   ? `<button onclick="addToCart('${escapeHtml(p.ID)}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold shadow-sm transition cursor-pointer">+ Agregar</button>`
-                  : `<button disabled class="px-3 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">Agotado</button>`
-                }
+                  : `<button disabled class="px-3 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">Agotado</button>`}
               </div>
             </div>
           </article>
@@ -972,6 +1038,78 @@ async function apiPost(payload) {
       }).join("");
     }
 
+    let detailProductId = null;
+    let deliveryMode = "Delivery";
+
+    async function fetchBCVRate() {
+      try {
+        const res = await fetch("https://dolarapi.com");
+        const data = await res.json();
+        if (data && data.promedio) {
+          storeState.bcvRate = parseFloat(data.promedio);
+          applyFilters();
+          updateCartUI();
+        }
+      } catch (e) {
+        console.warn("Usando tasa BCV de respaldo:", e);
+      }
+    }
+
+    function openProductDetail(id) {
+      const p = storeState.productos.find(x => String(x.ID) === String(id));
+      if (!p) return;
+      detailProductId = p.ID;
+      const cfg = storeState.configuracion || {};
+      const copOn = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
+      const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
+      const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
+      const usd = parsePrice(p.Precio_USD);
+
+      document.getElementById("detail-img").src = p.Imagen_URL || FALLBACK_IMG;
+      document.getElementById("detail-cat").textContent = p.Categoria || "Producto";
+      document.getElementById("detail-name").textContent = p.Nombre || "";
+      document.getElementById("detail-desc").textContent = p.Descripcion || "";
+      document.getElementById("detail-usd").textContent = formatUSD(usd);
+      document.getElementById("detail-bs").textContent = tasaVen > 0 ? `Bs. ${(usd * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (BCV: ${tasaVen.toFixed(2)})` : "No disponible";
+
+      const copBox = document.getElementById("detail-cop-box");
+      if (copOn && tasaCop > 0) {
+        copBox.classList.remove("hidden");
+        document.getElementById("detail-cop").textContent = `$${Math.round(usd * tasaCop).toLocaleString("es-CO")} COP (Tasa: ${tasaCop})`;
+      } else {
+        copBox.classList.add("hidden");
+      }
+
+      document.getElementById("detail-note").value = "";
+      const btn = document.getElementById("detail-add-btn");
+      btn.disabled = !isAvailable(p.Disponible);
+      btn.textContent = isAvailable(p.Disponible) ? "+ Agregar al Carrito" : "Producto Agotado";
+      openModal("product-detail-modal");
+    }
+
+    function addDetailToCart() {
+      if (!detailProductId) return;
+      const note = document.getElementById("detail-note").value.trim();
+      addToCart(detailProductId, note);
+      closeModal("product-detail-modal");
+    }
+
+    function setDeliveryMode(mode) {
+      deliveryMode = mode;
+      const bDel = document.getElementById("btn-mode-delivery");
+      const bRet = document.getElementById("btn-mode-retiro");
+      const addrWrap = document.getElementById("checkout-address-wrap");
+      if (mode === "Delivery") {
+        bDel.className = "flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-900 text-white shadow-xs";
+        bRet.className = "flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-600";
+        if (addrWrap) addrWrap.classList.remove("hidden");
+      } else {
+        bRet.className = "flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-900 text-white shadow-xs";
+        bDel.className = "flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-600";
+        if (addrWrap) addrWrap.classList.add("hidden");
+      }
+    }
+    
     // =========================================================================
     // CARRITO Y TICKET DE WHATSAPP
     // =========================================================================
@@ -979,20 +1117,22 @@ async function apiPost(payload) {
       localStorage.setItem("wa_delivery_cart", JSON.stringify(cart));
     }
 
-    function addToCart(productId) {
+        function addToCart(productId, note = "") {
       const prod = storeState.productos.find(p => String(p.ID) === String(productId));
       if (!prod || !isAvailable(prod.Disponible)) return;
 
       const existing = cart.find(item => String(item.ID) === String(productId));
       if (existing) {
         existing.qty += 1;
+        if (note) existing.note = note;
       } else {
         cart.push({
           ID: prod.ID,
           Nombre: prod.Nombre,
           Precio_USD: parsePrice(prod.Precio_USD),
           Imagen_URL: prod.Imagen_URL,
-          qty: 1
+          qty: 1,
+          note: note
         });
       }
       saveCartStorage();
@@ -1065,8 +1205,8 @@ async function apiPost(payload) {
       const address = document.getElementById("checkout-address").value.trim();
       const notes = document.getElementById("checkout-notes").value.trim();
 
-      if (!name || !address) {
-        showToast("Por favor ingresa tu Nombre y Dirección de entrega", "error");
+if (!name || (deliveryMode === "Delivery" && !address)) {
+        showToast(deliveryMode === "Delivery" ? "Ingresa tu Nombre y Dirección" : "Ingresa tu Nombre", "error");
         return;
       }
 
@@ -1081,19 +1221,35 @@ async function apiPost(payload) {
       const lines = cart.map(item => {
         const sub = parsePrice(item.Precio_USD) * item.qty;
         total += sub;
-        return `▪️ ${item.qty}x *${item.Nombre}* — ${formatUSD(sub)}`;
+        return `▪ ${item.qty}x *${item.Nombre}* – ${formatUSD(sub)}${item.note ? `\n   _Detalle: ${item.note}_` : ""}`;
       }).join("\n");
+
+      const copOn = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
+      const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
+      const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
+
+      let totalsText = `💰 *TOTAL USD:* ${formatUSD(total)}`;
+      if (copOn && tasaCop > 0) totalsText += `\n🇨🇴 *TOTAL COP:* $${Math.round(total * tasaCop).toLocaleString("es-CO")} COP`;
+      if (tasaVen > 0) totalsText += `\n🇻🇪 *TOTAL Bs (BCV):* Bs. ${(total * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const footerInfo = [
+        cfg.Horario_Atencion ? `🕒 *Horario:* ${cfg.Horario_Atencion}` : "",
+        cfg.Telefono_Soporte ? `📞 *Atención / Reclamos:* ${cfg.Telefono_Soporte}` : ""
+      ].filter(Boolean).join("\n");
 
       const ticket =
         `🧾 *NUEVO PEDIDO - ${(cfg.Nombre_Negocio || "TIENDA").toUpperCase()}*\n` +
-        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `🚚 *Modalidad:* ${deliveryMode.toUpperCase()}\n` +
+        `────────────────────\n` +
         `${lines}\n` +
-        `━━━━━━━━━━━━━━━━━━━━\n` +
-        `💰 *TOTAL A PAGAR: ${formatUSD(total)}*\n\n` +
+        `────────────────────\n` +
+        `${totalsText}\n\n` +
         `👤 *Cliente:* ${name}\n` +
-        `📍 *Dirección:* ${address}` +
-        (notes ? `\n📝 *Notas:* ${notes}` : "") +
-        `\n\n¡Muchas gracias! Quedo atento a la confirmación.`;
+        (deliveryMode === "Delivery" ? `📍 *Dirección:* ${address}\n` : `🏪 *Retiro directo en tienda*\n`) +
+        (notes ? `📝 *Notas:* ${notes}\n` : "") +
+        (footerInfo ? `\n${footerInfo}\n` : "") +
+        `\n¡Muchas gracias! Quedo atento.`;
+
 
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(ticket)}`, "_blank");
     }
@@ -1355,7 +1511,12 @@ async function apiPost(payload) {
       document.getElementById("cfg-promo-precio").value = cfg.Promo_Precio || "";
       document.getElementById("cfg-promo-url").value = cfg.Promo_Imagen_URL || "";
       document.getElementById("cfg-promo-preview").src = cfg.Promo_Imagen_URL || FALLBACK_IMG;
-    }
+        document.getElementById("cfg-activar-cop").checked = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
+      document.getElementById("cfg-tasa-ven").value = cfg.Tasa_VEN || storeState.bcvRate || "";
+      document.getElementById("cfg-tasa-cop").value = cfg.Tasa_COP || "";
+      document.getElementById("cfg-horario").value = cfg.Horario_Atencion || "";
+      document.getElementById("cfg-soporte").value = cfg.Telefono_Soporte || "";  
+ }
 
     async function saveConfig(e) {
       e.preventDefault();
@@ -1373,7 +1534,13 @@ async function apiPost(payload) {
         Promo_Activa: document.getElementById("cfg-promo-activa").value,
         Promo_Titulo: document.getElementById("cfg-promo-titulo").value.trim(),
         Promo_Precio: document.getElementById("cfg-promo-precio").value.trim(),
-        Promo_Imagen_URL: document.getElementById("cfg-promo-url").value.trim()
+        Promo_Imagen_URL: document.getElementById("cfg-promo-url").value.trim(),
+                Activar_COP: document.getElementById("cfg-activar-cop").checked ? "SI" : "NO",
+        Tasa_VEN: document.getElementById("cfg-tasa-ven").value.trim(),
+        Tasa_COP: document.getElementById("cfg-tasa-cop").value.trim(),
+        Horario_Atencion: document.getElementById("cfg-horario").value.trim(),
+        Telefono_Soporte: document.getElementById("cfg-soporte").value.trim()
+
       };
 
       try {
@@ -1396,6 +1563,7 @@ async function apiPost(payload) {
       updateDynamicManifest("Delivery App", "");
       updateCartUI();
       fetchStoreData(false);
+if (typeof fetchBCVRate === "function") fetchBCVRate();
       setTimeout(() => {
         if (!storeState.productos || storeState.productos.length === 0) {
           fetchStoreData(false);
