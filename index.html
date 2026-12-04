@@ -156,6 +156,10 @@
       </div>
     </section>
   </main>
+  <footer class="max-w-5xl mx-auto px-4 pt-6 pb-28 text-center text-xs text-slate-400">
+    <p class="font-semibold text-slate-500">⚡ Desarrollado por <span class="font-extrabold text-slate-700">ZettaApps</span></p>
+    <p class="mt-0.5">© 2026 ZettaApps. Todos los derechos reservados.</p>
+  </footer>
 
   <!-- CARRITO FLOTANTE -->
   <div id="floating-cart-bar" class="fixed bottom-4 left-4 right-4 max-w-xl mx-auto z-40 hidden animate-slide-up">
@@ -352,6 +356,16 @@
               <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Negocio principal</label>
               <input id="cfg-tipo" type="text" placeholder="Ej: Restaurante, Bodegón, Farmacia..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-slate-900" />
             </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">🎨 Color Principal de la Tienda</label>
+            <select id="cfg-color-tema" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white font-semibold outline-none focus:border-slate-900">
+              <option value="emerald">🟢 Verde Esmeralda (Clásico)</option>
+              <option value="blue">🔵 Azul Corporativo</option>
+              <option value="rose">🔴 Rojo / Fuego (Comida Rápida)</option>
+              <option value="amber">🟡 Ámbar / Dorado (Panadería / Café)</option>
+              <option value="slate">⚫ Negro Ejecutivo (Premium)</option>
+            </select>
+          </div>
 
             <!-- Logo Upload + URL -->
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
@@ -1047,19 +1061,40 @@ async function apiPost(payload) {
     let detailProductId = null;
     let deliveryMode = "Delivery";
 
-    async function fetchBCVRate() {
+        async function fetchBCVRate() {
+      const cached = localStorage.getItem("zetta_bcv_rate");
+      if (cached && !isNaN(parseFloat(cached))) {
+        storeState.bcvRate = parseFloat(cached);
+      }
       try {
-        const res = await fetch("https://dolarapi.com");
+        const res = await fetch("https://ve.dolarapi" + ".com/v1/dolares/oficial", { cache: "no-store" });
+
         const data = await res.json();
-        if (data && data.promedio) {
-          storeState.bcvRate = parseFloat(data.promedio);
+        const rate = parseFloat(data?.promedio || data?.venta || 0);
+        if (rate > 0) {
+          storeState.bcvRate = rate;
+          localStorage.setItem("zetta_bcv_rate", String(rate));
+          applyFilters();
+          updateCartUI();
+          return;
+        }
+      } catch (e) {}
+      try {
+        const res2 = await fetch("https://" + "pydolarve.org/api/v1/dollar?page=bcv", { cache: "no-store" });
+
+        const data2 = await res2.json();
+        const rate2 = parseFloat(data2?.monitors?.usd?.price || 0);
+        if (rate2 > 0) {
+          storeState.bcvRate = rate2;
+          localStorage.setItem("zetta_bcv_rate", String(rate2));
           applyFilters();
           updateCartUI();
         }
-      } catch (e) {
-        console.warn("Usando tasa BCV de respaldo:", e);
+      } catch (e2) {
+        console.warn("Usando tasa BCV de respaldo:", e2);
       }
     }
+
 
     function openProductDetail(id) {
       const p = storeState.productos.find(x => String(x.ID) === String(id));
@@ -1528,6 +1563,9 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
       document.getElementById("cfg-tasa-cop").value = cfg.Tasa_COP || "";
       document.getElementById("cfg-horario").value = cfg.Horario_Atencion || "";
       document.getElementById("cfg-soporte").value = cfg.Telefono_Soporte || "";  
+            document.getElementById("cfg-color-tema").value = cfg.Color_Tema || "emerald";
+      applyStoreTheme(cfg.Color_Tema || "emerald");
+
  }
 
     async function saveConfig(e) {
@@ -1551,12 +1589,16 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
         Tasa_VEN: document.getElementById("cfg-tasa-ven").value.trim(),
         Tasa_COP: document.getElementById("cfg-tasa-cop").value.trim(),
         Horario_Atencion: document.getElementById("cfg-horario").value.trim(),
-        Telefono_Soporte: document.getElementById("cfg-soporte").value.trim()
+        Telefono_Soporte: document.getElementById("cfg-soporte").value.trim(),
+                Color_Tema: document.getElementById("cfg-color-tema").value
+
 
       };
 
       try {
         await apiPost(payload);
+                applyStoreTheme(payload.Color_Tema);
+
         showToast("Configuración guardada en la nube", "success");
         setTimeout(() => fetchStoreData(false), 1200);
       } catch (err) {
@@ -1566,6 +1608,29 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
         btn.disabled = false;
         btn.textContent = "💾 Guardar Configuración en la Nube";
       }
+    }
+    function applyStoreTheme(color) {
+      const themes = {
+        emerald: { main: "#059669", dark: "#047857" },
+        blue:    { main: "#2563eb", dark: "#1d4ed8" },
+        rose:    { main: "#e11d48", dark: "#be123c" },
+        amber:   { main: "#d97706", dark: "#b45309" },
+        slate:   { main: "#0f172a", dark: "#020617" }
+      };
+      const t = themes[color] || themes.emerald;
+      let tag = document.getElementById("zetta-theme-style");
+      if (!tag) {
+        tag = document.createElement("style");
+        tag.id = "zetta-theme-style";
+        document.head.appendChild(tag);
+      }
+      tag.textContent = `
+        .bg-emerald-600, .bg-emerald-500 { background-color: ${t.main} !important; }
+        .hover\\:bg-emerald-500:hover, .hover\\:bg-emerald-700:hover { background-color: ${t.dark} !important; }
+        .text-emerald-600 { color: ${t.main} !important; }
+        .from-emerald-600 { --tw-gradient-from: ${t.main} !important; }
+        .to-emerald-700, .via-teal-600 { --tw-gradient-to: ${t.dark} !important; }
+      `;
     }
 
     // =========================================================================
