@@ -1630,7 +1630,9 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
         .hover\\:bg-emerald-500:hover, .hover\\:bg-emerald-700:hover { background-color: ${t.dark} !important; }
         .text-emerald-600 { color: ${t.main} !important; }
         .from-emerald-600 { --tw-gradient-from: ${t.main} !important; }
-        .to-emerald-700, .via-teal-600 { --tw-gradient-to: ${t.dark} !important; }
+        .        .to-emerald-700 { --tw-gradient-to: ${t.dark} !important; }
+        .via-teal-600 { --tw-gradient-via: ${t.main} !important; --tw-gradient-stops: ${t.main}, ${t.dark} !important; }
+
       `;
     }
 
