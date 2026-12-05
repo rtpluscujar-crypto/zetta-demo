@@ -1629,9 +1629,8 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
         .bg-emerald-600, .bg-emerald-500 { background-color: ${t.main} !important; }
         .hover\\:bg-emerald-500:hover, .hover\\:bg-emerald-700:hover { background-color: ${t.dark} !important; }
         .text-emerald-600 { color: ${t.main} !important; }
-        .from-emerald-600 { --tw-gradient-from: ${t.main} !important; }
-        .        .to-emerald-700 { --tw-gradient-to: ${t.dark} !important; }
-        .via-teal-600 { --tw-gradient-via: ${t.main} !important; --tw-gradient-stops: ${t.main}, ${t.dark} !important; }
+                .from-emerald-600 { background-image: linear-gradient(135deg, ${t.main}, ${t.dark}) !important; }
+
 
       `;
     }
