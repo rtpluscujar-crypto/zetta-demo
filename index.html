@@ -831,6 +831,7 @@ localStorage.setItem("zetta_store_cache", JSON.stringify({ productos: storeState
         renderCategoryFilters();
         applyFilters();
         updateCartUI();
+        applyStoreTheme((storeState.configuracion || {}).Color_Tema || "emerald");
 
         if (!document.getElementById("admin-panel-modal").classList.contains("hidden")) {
           renderAdminProducts();
