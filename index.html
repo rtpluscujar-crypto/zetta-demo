@@ -793,7 +793,9 @@
     async function fetchStoreData(showNotify = false) {
       const refreshIcon = document.getElementById("refresh-icon");
       if (refreshIcon) refreshIcon.classList.add("animate-spin");
-         const cached = localStorage.getItem("zetta_store_cache");
+             const activeTiendaId = new URLSearchParams(window.location.search).get("tienda") || "1C88PE4idsV6qGJOnm7_e7P6jlvT2YRMW41RGx3E6ass";
+    const cached = localStorage.getItem("zetta_store_cache_" + activeTiendaId);
+
    if (cached) {
      const parsed = JSON.parse(cached);
      storeState.productos = parsed.productos || [];
@@ -808,7 +810,8 @@
 
 
           try {
-            const SHEET_ID = "1C88PE4idsV6qGJOnm7_e7P6jlvT2YRMW41RGx3E6ass";
+                const SHEET_ID = activeTiendaId;
+
                   const base = "https://" + "docs" + ".google.com" + "/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:json&sheet=";
 
 
@@ -825,7 +828,12 @@
       const [prods, confs] = await Promise.all([parseGviz("Hoja%201"), parseGviz("Configuracion")]);
       storeState.productos = prods.map(p => ({ ...p, Nombre: p.Nombre || p.Producto_Nombre || "Sin nombre", Tipo_Negocio: p.Tipo_Negocio || "General" }));
       storeState.configuracion = confs.shift() || storeState.configuracion;
-localStorage.setItem("zetta_store_cache", JSON.stringify({ productos: storeState.productos, configuracion: storeState.configuracion }));
+    localStorage.setItem("zetta_store_cache_" + activeTiendaId, JSON.stringify({ productos: storeState.productos, configuracion: storeState.configuracion }));
+    if (String((storeState.configuracion || {}).Estado_Suscripcion || "ACTIVO").toUpperCase() === "SUSPENDIDO") {
+      document.body.innerHTML = `<div class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6 text-center"><div class="max-w-sm space-y-4"><div class="text-5xl">⏸️</div><h1 class="text-xl font-black">Tienda Temporalmente Suspendida</h1><p class="text-sm text-slate-400">El servicio de este catálogo se encuentra en pausa administrativa. Contacta al soporte de ZettaApps para reactivarlo.</p></div></div>`;
+      return;
+    }
+
 
         renderHeaderAndPromo();
         renderBusinessFilters();
@@ -856,9 +864,12 @@ localStorage.setItem("zetta_store_cache", JSON.stringify({ productos: storeState
     }
 
 async function apiPost(payload) {
-      const body = new URLSearchParams({ payload: JSON.stringify(payload) });
-      await fetch(API_URL, { method: "POST", mode: "no-cors", body });
-    }
+  const sheetId = new URLSearchParams(window.location.search).get("tienda") || "";
+  const fullPayload = Object.assign({}, payload, { sheetId: sheetId });
+  const body = new URLSearchParams({ payload: JSON.stringify(fullPayload) });
+  await fetch(API_URL, { method: "POST", mode: "no-cors", body });
+}
+
 
 
 
