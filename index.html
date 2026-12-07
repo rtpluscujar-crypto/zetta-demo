@@ -1650,7 +1650,8 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
       const pubUrl = getPublicStoreUrl();
       const name = (storeState.configuracion && storeState.configuracion.Nombre_Negocio) || "Nuestra Tienda";
       const msg = "🛍️ *¡Visita el Catálogo Digital de " + name + "!*\n\nConsulta precios actualizados al instante y haz tu pedido directo por aquí:\n👉 " + pubUrl;
-      window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+            window.open("https://wa.me/" + "?text=" + encodeURIComponent(msg), "_blank");
+
     }
 
     function printPosterQR() {
