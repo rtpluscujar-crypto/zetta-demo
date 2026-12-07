@@ -1646,13 +1646,23 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
       if (img) img.src = "https://api.qrserver" + ".com/v1/create-qr-code/?size=320x320&data=" + encodeURIComponent(pubUrl);
     }
 
-    function sharePublicStoreWA() {
+        async function sharePublicStoreWA() {
       const pubUrl = getPublicStoreUrl();
       const name = (storeState.configuracion && storeState.configuracion.Nombre_Negocio) || "Nuestra Tienda";
       const msg = "🛍️ *¡Visita el Catálogo Digital de " + name + "!*\n\nConsulta precios actualizados al instante y haz tu pedido directo por aquí:\n👉 " + pubUrl;
-            window.open("https://wa.me/" + "?text=" + encodeURIComponent(msg), "_blank");
-
+      try {
+        const qrUrl = "https://api.qrserver" + ".com/v1/create-qr-code/?size=400x400&data=" + encodeURIComponent(pubUrl);
+        const resp = await fetch(qrUrl);
+        const blob = await resp.blob();
+        const file = new File([blob], "QR-" + name.replace(/\s+/g, "-") + ".png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: name, text: msg });
+          return;
+        }
+      } catch (e) {}
+      window.open("https://wa.me" + "?text=" + encodeURIComponent(msg), "_blank");
     }
+
 
     function printPosterQR() {
       const pubUrl = getPublicStoreUrl();
