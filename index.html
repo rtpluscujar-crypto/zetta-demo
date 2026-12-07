@@ -456,6 +456,15 @@
               </div>
             </div>
           </div>
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center space-y-3">
+          <div class="text-xs font-black uppercase text-slate-800">📲 Código QR y Enlace Público de tu Tienda</div>
+          <img id="admin-store-qr" src="" alt="QR Tienda" class="w-40 h-40 mx-auto rounded-xl border border-slate-200 bg-white p-2" />
+          <input id="admin-pub-url" readonly onclick="this.select()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl text-center font-mono" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="printPosterQR()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">🖨️ Cartel QR Carta (PDF)</button>
+            <button type="button" onclick="sharePublicStoreWA()" class="py-2.5 px-3 rounded-xl bg-slate-900 text-white font-extrabold text-xs">💬 Compartir por WhatsApp</button>
+          </div>
+        </div>
 
           <button id="btn-save-config" type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg transition">
             💾 Guardar Configuración en la Nube
@@ -841,6 +850,7 @@
         applyFilters();
         updateCartUI();
         applyStoreTheme((storeState.configuracion || {}).Color_Tema || "emerald");
+updateAdminQRCard();
 
         if (!document.getElementById("admin-panel-modal").classList.contains("hidden")) {
           renderAdminProducts();
@@ -1622,6 +1632,37 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
         btn.textContent = "💾 Guardar Configuración en la Nube";
       }
     }
+        function getPublicStoreUrl() {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("admin");
+      return u.toString();
+    }
+
+    function updateAdminQRCard() {
+      const pubUrl = getPublicStoreUrl();
+      const inp = document.getElementById("admin-pub-url");
+      const img = document.getElementById("admin-store-qr");
+      if (inp) inp.value = pubUrl;
+      if (img) img.src = "https://api.qrserver" + ".com/v1/create-qr-code/?size=320x320&data=" + encodeURIComponent(pubUrl);
+    }
+
+    function sharePublicStoreWA() {
+      const pubUrl = getPublicStoreUrl();
+      const name = (storeState.configuracion && storeState.configuracion.Nombre_Negocio) || "Nuestra Tienda";
+      const msg = "🛍️ *¡Visita el Catálogo Digital de " + name + "!*\n\nConsulta precios actualizados al instante y haz tu pedido directo por aquí:\n👉 " + pubUrl;
+      window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+    }
+
+    function printPosterQR() {
+      const pubUrl = getPublicStoreUrl();
+      const cfg = storeState.configuracion || {};
+      const name = cfg.Nombre_Negocio || "Mi Tienda Digital";
+      const qrSrc = "https://api.qrserver" + ".com/v1/create-qr-code/?size=400x400&data=" + encodeURIComponent(pubUrl);
+      const w = window.open("", "_blank");
+      w.document.write('<!DOCTYPE html><html><head><title>Cartel QR - ' + name + '</title><style>@page{size:letter;margin:15mm}body{font-family:system-ui,sans-serif;text-align:center;color:#0f172a;padding:20px}.card{border:6px solid #0f172a;border-radius:28px;padding:36px 24px;max-width:620px;margin:0 auto}h1{font-size:40px;font-weight:900;margin:0 0 10px;text-transform:uppercase}.sub{font-size:20px;font-weight:700;color:#059669;margin-bottom:24px}.qr{width:320px;height:320px;border:3px solid #e2e8f0;border-radius:20px;padding:12px}.cta{font-size:18px;font-weight:800;margin-top:24px}.url{font-size:12px;color:#64748b;margin-top:8px;word-break:break-all}</style></head><body><div class="card"><h1>' + name + '</h1><div class="sub">📱 Escanea el Código QR con tu teléfono</div><img class="qr" src="' + qrSrc + '" onload="setTimeout(function(){window.print();},400)" /><div class="cta">🛒 Mira nuestro Catálogo Digital y pide por WhatsApp</div><div class="url">' + pubUrl + '</div></div></body></html>');
+      w.document.close();
+    }
+
     function applyStoreTheme(color) {
       const themes = {
         emerald: { main: "#059669", dark: "#047857" },
