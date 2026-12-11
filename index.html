@@ -367,6 +367,16 @@
               <option value="slate">⚫ Negro Ejecutivo (Premium)</option>
             </select>
           </div>
+                      <div class="sm:col-span-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">💬 Pie del Ticket de Pedido (WhatsApp)</label>
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                <button type="button" onclick="document.getElementById('cfg-pie-ticket').value='¿Me indica cómo coordinar la entrega? 🙏'" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-emerald-50 hover:border-emerald-300">🚚 Entrega</button>
+                <button type="button" onclick="document.getElementById('cfg-pie-ticket').value='¿Cómo podemos agendar una cita o visita? 📅'" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-blue-50 hover:border-blue-300">📅 Agendar Cita</button>
+                <button type="button" onclick="document.getElementById('cfg-pie-ticket').value='Paso retirando por el local, ¿a qué hora está listo? 🏪'" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-amber-50 hover:border-amber-300">🏪 Retiro Local</button>
+              </div>
+              <input id="cfg-pie-ticket" type="text" placeholder="Escribe el mensaje final del pedido..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-slate-900" />
+            </div>
+
 
             <!-- Logo Upload + URL -->
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
@@ -555,10 +565,20 @@
           <label class="block text-xs font-bold text-slate-700">Foto del Producto (Galería / Cámara o URL)</label>
           <div class="flex items-center gap-3">
             <img id="prod-img-preview" src="" class="w-16 h-16 rounded-xl object-cover bg-white border border-slate-200 shrink-0" alt="Vista previa" />
-            <div class="flex-1 min-w-0 space-y-1">
-              <input type="file" accept="image/*" onchange="handleImageUpload(this, 'prod-img-url', 'prod-img-preview', 'prod-img-info')" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white cursor-pointer" />
+                        <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="py-2 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center cursor-pointer flex items-center justify-center gap-1 shadow-sm">
+                  🖼️ Galería
+                  <input type="file" accept="image/*" onchange="handleImageUpload(this, 'prod-img-url', 'prod-img-preview', 'prod-img-info')" class="hidden" />
+                </label>
+                <label class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold text-center cursor-pointer flex items-center justify-center gap-1 shadow-sm">
+                  📷 Cámara
+                  <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(this, 'prod-img-url', 'prod-img-preview', 'prod-img-info')" class="hidden" />
+                </label>
+              </div>
               <span id="prod-img-info" class="block text-[11px] text-emerald-600 font-semibold">Auto-compresión máx. 400px (&lt;35 KB)</span>
             </div>
+
           </div>
           <input id="prod-img-url" type="text" oninput="syncPreview('prod-img-url','prod-img-preview')" placeholder="URL de imagen o Base64 generado..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
         </div>
@@ -622,9 +642,26 @@
         Promo_Titulo: "",
         Promo_Precio: "",
         Promo_Imagen_URL: "",
-        Tipo_Negocio: ""
+            Tipo_Negocio: "",
+    Pie_Ticket: "¿Me indica cómo coordinar la entrega? 🙏"
+
       }
     };
+    function addCustomCategory() {
+  const nueva = prompt("Escribe el nombre de la nueva categoría (ej: Casas, Terrenos, Servicios):");
+  if (!nueva || !nueva.trim()) return;
+  const val = nueva.trim();
+  const sel = document.getElementById("prod-categoria");
+  let exists = Array.from(sel.options).find(o => o.value.toLowerCase() === val.toLowerCase());
+  if (!exists) {
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = val;
+    sel.appendChild(opt);
+  }
+  sel.value = exists ? exists.value : val;
+}
+
 
     let activeBusinessType = "Todos";
     let activeCategory = "Todas";
@@ -953,7 +990,9 @@ async function apiPost(payload) {
         showToast("El negocio aún no ha configurado su número de WhatsApp", "error");
         return;
       }
-      const msg = `¡Hola *${cfg.Nombre_Negocio || "Tienda"}*! 🔥 Quiero pedir la *PROMO DEL DÍA*:\n\n📌 *${cfg.Promo_Titulo}*\n💲 Precio: *${cfg.Promo_Precio}*\n\n¿Me indican cómo coordinar la entrega?`;
+            const pie = (cfg.Pie_Ticket || "").trim() || "¿Me indica cómo coordinar la entrega? 🙏";
+      const msg = `¡Hola *${cfg.Nombre_Negocio || "Tienda"}*! 🔥 Quiero pedir la *PROMO DEL DÍA*:\n\n📌 *${cfg.Promo_Titulo}*\n💲 Precio: *${cfg.Promo_Precio}*\n\n${pie}`;
+
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
             cart = [];
       saveCartStorage();
@@ -1314,7 +1353,8 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
         (deliveryMode === "Delivery" ? `📍 *Dirección:* ${address}\n` : `🏪 *Retiro directo en tienda*\n`) +
         (notes ? `📝 *Notas:* ${notes}\n` : "") +
         (footerInfo ? `\n${footerInfo}\n` : "") +
-        `\n¡Muchas gracias! Quedo atento.`;
+        `        `\n${(cfg.Pie_Ticket || "").trim() || "¡Muchas gracias! Quedo atento."}`;
+
 
 
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(ticket)}`, "_blank");
@@ -1574,6 +1614,8 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
       document.getElementById("cfg-nombre").value = cfg.Nombre_Negocio || "";
       document.getElementById("cfg-whatsapp").value = cfg.WhatsApp_Pedidos || "";
       document.getElementById("cfg-tipo").value = cfg.Tipo_Negocio || "";
+          if (document.getElementById("cfg-pie-ticket")) document.getElementById("cfg-pie-ticket").value = cfg.Pie_Ticket || "¡Muchas gracias! Quedo atento.";
+
       document.getElementById("cfg-logo-url").value = cfg.Logo_URL || "";
       document.getElementById("cfg-logo-preview").src = cfg.Logo_URL || FALLBACK_IMG;
       document.getElementById("cfg-banner-url").value = cfg.Banner_URL || "";
@@ -1604,7 +1646,9 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
         Nombre_Negocio: document.getElementById("cfg-nombre").value.trim(),
         WhatsApp_Pedidos: document.getElementById("cfg-whatsapp").value.trim(),
         Tipo_Negocio: document.getElementById("cfg-tipo").value.trim(),
-        Logo_URL: document.getElementById("cfg-logo-url").value.trim(),
+               Pie_Ticket: (document.getElementById("cfg-pie-ticket")?.value || "").trim() || "¡Muchas gracias! Quedo atento.",
+
+ Logo_URL: document.getElementById("cfg-logo-url").value.trim(),
         Banner_URL: document.getElementById("cfg-banner-url").value.trim(),
         Promo_Activa: document.getElementById("cfg-promo-activa").value,
         Promo_Titulo: document.getElementById("cfg-promo-titulo").value.trim(),
