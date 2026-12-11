@@ -1353,8 +1353,7 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
         (deliveryMode === "Delivery" ? `📍 *Dirección:* ${address}\n` : `🏪 *Retiro directo en tienda*\n`) +
         (notes ? `📝 *Notas:* ${notes}\n` : "") +
         (footerInfo ? `\n${footerInfo}\n` : "") +
-        `        `\n${(cfg.Pie_Ticket || "").trim() || "¡Muchas gracias! Quedo atento."}`;
-
+            `\n${(cfg.Pie_Ticket || '').trim() || '¡Muchas gracias! Quedo atento.'}`;
 
 
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(ticket)}`, "_blank");
