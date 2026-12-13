@@ -218,26 +218,42 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Notas adicionales (opcional)</label>
             <input id="checkout-notes" type="text" placeholder="Ej: Sin cebolla, pago en efectivo o transferencia..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm" />
-          </div>
-        </div>
-      </div>
-        <div class="flex gap-2 px-5 pb-3">
-          <button type="button" id="btn-mode-delivery" onclick="setDeliveryMode('Delivery')" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-900 text-white shadow-xs">🛵 Delivery</button>
-          <button type="button" id="btn-mode-retiro" onclick="setDeliveryMode('Retiro en Tienda')" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-600">🏪 Retiro en Tienda</button>
-        </div>
+                            </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">💳 Forma de Pago</label>
+                    <select id="checkout-payment" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-800 text-sm outline-none focus:border-emerald-500">
+                      <option value="Pago Móvil (Bs)">📱 Pago Móvil (Bs)</option>
+                      <option value="Efectivo USD ($)">💵 Efectivo USD ($)</option>
+                      <option value="Pesos Colombianos (COP)">🇨🇴 Pesos Colombianos (COP)</option>
+                      <option value="Zelle">🏦 Zelle</option>
+                      <option value="Binance Pay / USDT">🟡 Binance Pay / USDT</option>
+                      <option value="Punto de Venta / Biopago">💳 Punto de Venta / Biopago</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-1.5 px-5 pb-3">
+                <button type="button" id="btn-mode-delivery" onclick="setDeliveryMode('Delivery')" class="flex-1 py-2 rounded-xl font-bold text-[11px] bg-slate-900 text-white shadow-xs">🛵 Delivery</button>
+                <button type="button" id="btn-mode-retiro" onclick="setDeliveryMode('Retiro en Tienda')" class="flex-1 py-2 rounded-xl font-bold text-[11px] bg-slate-100 text-slate-600">🏪 Retiro</button>
+                <button type="button" id="btn-mode-local" onclick="setDeliveryMode('Comer aquí / Cita')" class="flex-1 py-2 rounded-xl font-bold text-[11px] bg-slate-100 text-slate-600">🍽️ En Local</button>
+              </div>
 
-      <div class="p-5 border-t border-slate-100 bg-slate-50 space-y-3">
-      
-        <div class="flex items-center justify-between text-base font-extrabold text-slate-900">
-          <span>Total a pagar</span>
-          <span id="cart-modal-total" class="text-2xl text-emerald-600">$0.00</span>
-        </div>
-        <button onclick="sendWhatsAppOrder()" class="w-full py-3.5 rounded-xl bg-green-600 hover:bg-green-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-green-600/25 flex items-center justify-center gap-2 transition">
-          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.219-1.625-1.219-3.094s.766-2.188 1.047-2.484c.266-.297.594-.375.797-.375.203 0 .391.016.563.016.188 0 .422-.063.656.516.25.594.844 2.063.922 2.219.078.156.125.344.016.547-.094.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.797-.922 1.016-1.234.219-.313.422-.266.719-.156.297.109 1.875.891 2.203 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/></svg>
-          Enviar Pedido por WhatsApp
-        </button>
-      </div>
-    </div>
+              <div class="p-4 border-t border-slate-100 bg-slate-50 space-y-2.5">
+                <div class="flex items-center justify-between text-base font-extrabold text-slate-900">
+                  <span>Total a pagar</span>
+                  <span id="cart-modal-total" class="text-xl text-emerald-600">$0.00</span>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="copyCartAmount('VES')" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100">📋 Copiar Bs</button>
+                  <button type="button" id="btn-copy-cop" onclick="copyCartAmount('COP')" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-amber-700 hover:bg-amber-50">📋 Copiar COP</button>
+                  <button type="button" onclick="copyCartOrderText()" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100">📄 Copiar Pedido</button>
+                </div>
+                <button onclick="sendWhatsAppOrder()" class="w-full py-3.5 rounded-xl bg-green-600 hover:bg-green-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-green-600/25 flex items-center justify-center gap-2 transition">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.219-1.625-1.219-3.094s.766-2.188 1.047-2.484c.266-.297.594-.375.797-.375.203 0 .391.016.563.016.188 0 .422-.063.656.516.25.594.844 2.063.922 2.219.078.156.125.344.016.547-.094.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.141.688-.078.188-.219.797-.922 1.016-1.234.219-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.719-.172 1.422z"/></svg>
+                  Enviar Pedido por WhatsApp
+                </button>
+              </div>
+
   </div>
   <!-- MODAL VISTA AMPLIADA DEL PRODUCTO -->
   <div id="product-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -1231,19 +1247,20 @@ async function apiPost(payload) {
       closeModal("product-detail-modal");
     }
 
-    function setDeliveryMode(mode) {
+        function setDeliveryMode(mode) {
       deliveryMode = mode;
+      const baseOn = "flex-1 py-2 rounded-xl font-bold text-[11px] bg-slate-900 text-white shadow-xs";
+      const baseOff = "flex-1 py-2 rounded-xl font-bold text-[11px] bg-slate-100 text-slate-600";
       const bDel = document.getElementById("btn-mode-delivery");
       const bRet = document.getElementById("btn-mode-retiro");
+      const bLoc = document.getElementById("btn-mode-local");
       const addrWrap = document.getElementById("checkout-address-wrap");
-      if (mode === "Delivery") {
-        bDel.className = "flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-900 text-white shadow-xs";
-        bRet.className = "flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-600";
-        if (addrWrap) addrWrap.classList.remove("hidden");
-      } else {
-        bRet.className = "flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-900 text-white shadow-xs";
-        bDel.className = "flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-600";
-        if (addrWrap) addrWrap.classList.add("hidden");
+      if (bDel) bDel.className = mode === "Delivery" ? baseOn : baseOff;
+      if (bRet) bRet.className = mode === "Retiro en Tienda" ? baseOn : baseOff;
+      if (bLoc) bLoc.className = mode === "Comer aquí / Cita" ? baseOn : baseOff;
+      if (addrWrap) {
+        if (mode === "Delivery") addrWrap.classList.remove("hidden");
+        else addrWrap.classList.add("hidden");
       }
     }
     
@@ -1332,33 +1349,13 @@ async function apiPost(payload) {
       `).join("");
     }
 
-    function sendWhatsAppOrder() {
-      if (cart.length === 0) {
-        showToast("Tu carrito está vacío", "error");
-        return;
-      }
-
-      const name = document.getElementById("checkout-name").value.trim();
-      const address = document.getElementById("checkout-address").value.trim();
-      const notes = document.getElementById("checkout-notes").value.trim();
-
-if (!name || (deliveryMode === "Delivery" && !address)) {
-        showToast(deliveryMode === "Delivery" ? "Ingresa tu Nombre y Dirección" : "Ingresa tu Nombre", "error");
-        return;
-      }
-
+        function buildOrderTicketText(name, address, notes, payment) {
       const cfg = storeState.configuracion || {};
-      const phone = sanitizeWhatsApp(cfg.WhatsApp_Pedidos);
-      if (!phone) {
-        showToast("El negocio no tiene configurado el WhatsApp de pedidos", "error");
-        return;
-      }
-
       let total = 0;
       const lines = cart.map(item => {
         const sub = parsePrice(item.Precio_USD) * item.qty;
         total += sub;
-        return `▪ ${item.qty}x *${item.Nombre}* – ${formatUSD(sub)}${item.note ? `\n   _Detalle: ${item.note}_` : ""}`;
+        return `• ${item.qty}x *${item.Nombre}* - ${formatUSD(sub)}${item.note ? `\n  _Detalle: ${item.note}_` : ""}`;
       }).join("\n");
 
       const copOn = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
@@ -1374,28 +1371,86 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
         cfg.Telefono_Soporte ? `📞 *Atención / Reclamos:* ${cfg.Telefono_Soporte}` : ""
       ].filter(Boolean).join("\n");
 
-      const ticket =
-        `🧾 *NUEVO PEDIDO - ${(cfg.Nombre_Negocio || "TIENDA").toUpperCase()}*\n` +
+      const locLine = deliveryMode === "Delivery"
+        ? `📍 *Dirección:* ${address}\n`
+        : deliveryMode === "Comer aquí / Cita"
+        ? `🍽️ *Consumo en el local / Cita*\n`
+        : `🏪 *Retiro directo en tienda*\n`;
+
+      return `🧾 *NUEVO PEDIDO - ${(cfg.Nombre_Negocio || "TIENDA").toUpperCase()}*\n` +
         `🚚 *Modalidad:* ${deliveryMode.toUpperCase()}\n` +
-        `────────────────────\n` +
+        `💳 *Pago:* ${payment}\n` +
+        `--------------------------------\n` +
         `${lines}\n` +
-        `────────────────────\n` +
+        `--------------------------------\n` +
         `${totalsText}\n\n` +
         `👤 *Cliente:* ${name}\n` +
-        (deliveryMode === "Delivery" ? `📍 *Dirección:* ${address}\n` : `🏪 *Retiro directo en tienda*\n`) +
+        locLine +
         (notes ? `📝 *Notas:* ${notes}\n` : "") +
         (footerInfo ? `\n${footerInfo}\n` : "") +
-            `\n${(cfg.Pie_Ticket || '').trim() || '¡Muchas gracias! Quedo atento.'}`;
+        `\n${(cfg.Pie_Ticket || "").trim() || "¡Muchas gracias! Quedo atento."}`;
+    }
 
+    function copyCartAmount(curr) {
+      if (cart.length === 0) return showToast("Tu carrito está vacío", "error");
+      const cfg = storeState.configuracion || {};
+      const total = cart.reduce((acc, it) => acc + parsePrice(it.Precio_USD) * it.qty, 0);
+      if (curr === "COP") {
+        const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
+        if (tasaCop <= 0) return showToast("Tasa COP no configurada", "error");
+        const val = String(Math.round(total * tasaCop));
+        navigator.clipboard.writeText(val);
+        showToast("Monto en COP copiado: " + val, "success");
+      } else {
+        const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
+        if (tasaVen <= 0) return showToast("Tasa Bs no configurada", "error");
+        const val = (total * tasaVen).toFixed(2).replace(".", ",");
+        navigator.clipboard.writeText(val);
+        showToast("Monto en Bs copiado: " + val, "success");
+      }
+    }
 
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(ticket)}`, "_blank");
-            cart = [];
+    function copyCartOrderText() {
+      if (cart.length === 0) return showToast("Tu carrito está vacío", "error");
+      const name = document.getElementById("checkout-name").value.trim() || "Cliente";
+      const address = document.getElementById("checkout-address").value.trim();
+      const notes = document.getElementById("checkout-notes").value.trim();
+      const payment = document.getElementById("checkout-payment")?.value || "Pago Móvil (Bs)";
+      navigator.clipboard.writeText(buildOrderTicketText(name, address, notes, payment));
+      showToast("Pedido copiado al portapapeles", "success");
+    }
+
+    function sendWhatsAppOrder() {
+      if (cart.length === 0) {
+        showToast("Tu carrito está vacío", "error");
+        return;
+      }
+      const name = document.getElementById("checkout-name").value.trim();
+      const address = document.getElementById("checkout-address").value.trim();
+      const notes = document.getElementById("checkout-notes").value.trim();
+      const payment = document.getElementById("checkout-payment")?.value || "Pago Móvil (Bs)";
+
+      if (!name || (deliveryMode === "Delivery" && !address)) {
+        showToast(deliveryMode === "Delivery" ? "Ingresa tu Nombre y Dirección" : "Ingresa tu Nombre", "error");
+        return;
+      }
+
+      const cfg = storeState.configuracion || {};
+      const phone = sanitizeWhatsApp(cfg.WhatsApp_Pedidos);
+      if (!phone) {
+        showToast("El negocio no tiene configurado el WhatsApp de pedidos", "error");
+        return;
+      }
+
+      const ticket = buildOrderTicketText(name, address, notes, payment);
+      window.open(`https://wa.me{phone}?text=${encodeURIComponent(ticket)}`, "_blank");
+      cart = [];
       saveCartStorage();
       updateCartUI();
       closeModal("cart-modal");
       showToast("Pedido listo: presiona Enviar (➤) en WhatsApp", "success");
-
     }
+
 
     // =========================================================================
     // PANEL ADMIN: AUTENTICACIÓN Y NAVEGACIÓN
@@ -1701,6 +1756,8 @@ if (!name || (deliveryMode === "Delivery" && !address)) {
       try {
         await apiPost(payload);
                 applyStoreTheme(payload.Color_Tema);
+        STORE_CONFIG.Cinta_Promo = payload.Cinta_Promo;
+        renderHeaderAndPromo();
 
         showToast("Configuración guardada en la nube", "success");
         setTimeout(() => fetchStoreData(false), 1200);
