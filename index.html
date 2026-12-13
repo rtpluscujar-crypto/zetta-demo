@@ -1361,13 +1361,23 @@ async function apiPost(payload) {
         return `• ${item.qty}x *${item.Nombre}* - ${formatUSD(sub)}${item.note ? `\n  _Detalle: ${item.note}_` : ""}`;
       }).join("\n");
 
-      const copOn = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
+            const copOn = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
       const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
       const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
+      const payText = String(payment || "").toUpperCase();
+      const isCopPay = payText.includes("COP") || payText.includes("PESO");
+      const isBsPay = payText.includes("PAGO MÓVIL") || payText.includes("PAGO MOVIL") || payText.includes("(BS)") || payText.includes("BIOPAGO");
 
       let totalsText = `💰 *TOTAL USD:* ${formatUSD(total)}`;
-      if (copOn && tasaCop > 0) totalsText += `\n🇨🇴 *TOTAL COP:* $${Math.round(total * tasaCop).toLocaleString("es-CO")} COP`;
-      if (tasaVen > 0) totalsText += `\n🇻🇪 *TOTAL Bs (BCV):* Bs. ${(total * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (isCopPay) {
+        if (copOn && tasaCop > 0) totalsText += `\n🇨🇴 *TOTAL COP:* $${Math.round(total * tasaCop).toLocaleString("es-CO")} COP`;
+      } else if (isBsPay) {
+        if (tasaVen > 0) totalsText += `\n🇻🇪 *TOTAL Bs (BCV):* Bs. ${(total * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      } else {
+        if (copOn && tasaCop > 0) totalsText += `\n🇨🇴 *TOTAL COP:* $${Math.round(total * tasaCop).toLocaleString("es-CO")} COP`;
+        if (tasaVen > 0) totalsText += `\n🇻🇪 *TOTAL Bs (BCV):* Bs. ${(total * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+
 
       const footerInfo = [
         cfg.Horario_Atencion ? `🕒 *Horario:* ${cfg.Horario_Atencion}` : "",
