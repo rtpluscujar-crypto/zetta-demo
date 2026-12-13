@@ -1446,7 +1446,8 @@ async function apiPost(payload) {
       }
 
       const ticket = buildOrderTicketText(name, address, notes, payment);
-      window.open(`https://wa.me{phone}?text=${encodeURIComponent(ticket)}`, "_blank");
+            window.open("https://" + "wa.me/" + phone + "?text=" + encodeURIComponent(ticket), "_blank");
+
       cart = [];
       saveCartStorage();
       updateCartUI();
@@ -1813,7 +1814,9 @@ async function apiPost(payload) {
           return;
         }
       } catch (e) {}
-      window.open("https://wa.me" + "?text=" + encodeURIComponent(msg), "_blank");
+                  window.open("https://" + "wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+
+
     }
 
 
