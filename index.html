@@ -1812,12 +1812,18 @@ async function apiPost(payload) {
       try {
         await apiPost(payload);
                 applyStoreTheme(payload.Color_Tema);
-                STORE_CONFIG.Tipo_Negocio = payload.Tipo_Negocio;
-        STORE_CONFIG.Cinta_Promo = payload.Cinta_Promo;
+   if (storeState && storeState.configuracion) {
+          storeState.configuracion.Tipo_Negocio = payload.Tipo_Negocio;
+          storeState.configuracion.Cinta_Promo = payload.Cinta_Promo;
+          storeState.configuracion.Color_Tema = payload.Color_Tema;
+        }
         renderHeaderAndPromo();
+        if (typeof applyFilters === "function") applyFilters();
+        else if (typeof renderProductsGrid === "function") renderProductsGrid(storeState.productos || []);
 
         showToast("Configuración guardada en la nube", "success");
         setTimeout(() => fetchStoreData(false), 1200);
+
       } catch (err) {
         console.error(err);
         showToast("Error al guardar la configuración", "error");
