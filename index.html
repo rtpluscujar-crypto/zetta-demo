@@ -381,10 +381,19 @@
               <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Pedidos (con código país)</label>
               <input id="cfg-whatsapp" type="text" placeholder="Ej: 584121234567" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-slate-900" />
             </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Negocio principal</label>
-              <input id="cfg-tipo" type="text" placeholder="Ej: Restaurante, Bodegón, Farmacia..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-slate-900" />
-            </div>
+                            <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">🏪 Plantilla / Rubro del Negocio</label>
+                  <select id="cfg-tipo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white font-semibold outline-none focus:border-slate-900">
+                    <option value="Bodegón / Minimarket">🛒 Bodegón / Minimarket / Frutería (Ofertas y Compra Rápida)</option>
+                    <option value="Comida Rápida">🍔 Comida Rápida / Burgers / Pizzería (Menú y Pedidos)</option>
+                    <option value="Panadería / Repostería">🥐 Panadería / Pastelería / Repostería (Hornadas y Encargos)</option>
+                    <option value="Licorería">🍾 Licorería / Bebidas (Vitrina Nocturna y Combos)</option>
+                    <option value="Barbería / Salón / Clínica">💇‍♂️ Barbería / Salón / Consultorio (Servicios y Citas)</option>
+                    <option value="Inmobiliaria / Vehículos">🏠 Inmobiliaria / Vehículos / Catálogo (Fichas y Visitas)</option>
+                    <option value="Repuestos / Farmacia">🔧 Repuestos / Farmacia / Ferretería (Búsqueda Rápida)</option>
+                  </select>
+                </div>
+
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">🎨 Color Principal de la Tienda</label>
                               <select id="cfg-color-tema" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white font-semibold outline-none focus:border-slate-900">
@@ -965,9 +974,28 @@ async function apiPost(payload) {
   await fetch(API_URL, { method: "POST", mode: "no-cors", body });
 }
 
-
-
-
+    function getRubroPreset(tipo) {
+      const t = String(tipo || "").toLowerCase();
+      if (t.includes("comida") || t.includes("burger") || t.includes("pizza") || t.includes("arepa") || t.includes("restaurante")) {
+        return { btnText: "+ Pedir", promoTag: "🔥 COMBO DEL DÍA", searchPh: "Buscar plato, combo, bebida...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"] };
+      }
+      if (t.includes("panader") || t.includes("reposter") || t.includes("pastel")) {
+        return { btnText: "+ Encargar", promoTag: "🥐 HORNADA DEL DÍA", searchPh: "Buscar pan, torta, dulce...", modes: ["🛵 Delivery", "🏪 Retiro", "☕ En Local"] };
+      }
+      if (t.includes("licor") || t.includes("bebida")) {
+        return { btnText: "+ Agregar", promoTag: "🍾 COMBO NOCTURNO", searchPh: "Buscar combo, cerveza, ron, hielo...", modes: ["🛵 Delivery", "🏪 Retiro", "🧊 Frío al momento"] };
+      }
+      if (t.includes("barber") || t.includes("salón") || t.includes("salon") || t.includes("clínica") || t.includes("clinica") || t.includes("consultorio")) {
+        return { btnText: "📅 Agendar", promoTag: "✨ PROMO / PAQUETE", searchPh: "Buscar servicio, corte, consulta...", modes: ["🏠 A domicilio", "💈 En local", "📅 Reservar cita"] };
+      }
+      if (t.includes("inmobil") || t.includes("vehíc") || t.includes("vehic") || t.includes("catálogo") || t.includes("catalogo")) {
+        return { btnText: "📲 Consultar", promoTag: "⭐ DESTACADO", searchPh: "Buscar inmueble, vehículo, zona...", modes: ["📍 Agendar visita", "📹 Videollamada", "📄 Solicitar ficha"] };
+      }
+      if (t.includes("repuesto") || t.includes("farmacia") || t.includes("ferreter")) {
+        return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA ESPECIAL", searchPh: "Buscar por nombre o código...", modes: ["🛵 Delivery", "🏪 Retiro en tienda", "📦 Envío"] };
+      }
+      return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA DE LA SEMANA", searchPh: "Buscar producto...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"] };
+    }
 
 
     // =========================================================================
@@ -992,6 +1020,17 @@ async function apiPost(payload) {
       } else {
         bizTypeEl.classList.add("hidden");
       }
+      const preset = getRubroPreset(cfg.Tipo_Negocio);
+      const searchEl = document.getElementById("search-input");
+      if (searchEl) searchEl.placeholder = preset.searchPh;
+      const bDel = document.getElementById("btn-mode-delivery");
+      const bRet = document.getElementById("btn-mode-retiro");
+      const bLoc = document.getElementById("btn-mode-local");
+      if (bDel) bDel.textContent = preset.modes[0];
+      if (bRet) bRet.textContent = preset.modes[1];
+      if (bLoc) bLoc.textContent = preset.modes[2];
+      const promoBadge = document.querySelector("#promo-card span, #promo-section span");
+      if (promoBadge && promoBadge.textContent.includes("Promo")) promoBadge.textContent = preset.promoTag;
 
       const logoImg = document.getElementById("header-logo");
       const logoFallback = document.getElementById("header-logo-fallback");
@@ -1164,7 +1203,8 @@ async function apiPost(payload) {
                   ${altPrice}
                 </div>
                 ${avail
-                  ? `<button onclick="addToCart('${escapeHtml(p.ID)}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold shadow-sm transition cursor-pointer">+ Agregar</button>`
+                              ? `<button onclick="addToCart('${escapeHtml(p.ID)}')" style="background: var(--zetta-main, #059669);" class="px-3 py-2 rounded-xl hover:opacity-90 active:scale-95 text-white text-xs font-bold shadow-sm transition cursor-pointer">${getRubroPreset(cfg.Tipo_Negocio).btnText}</button>`
+
                   : `<button disabled class="px-3 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">Agotado</button>`}
               </div>
             </div>
@@ -1714,6 +1754,8 @@ async function apiPost(payload) {
       document.getElementById("cfg-nombre").value = cfg.Nombre_Negocio || "";
       document.getElementById("cfg-whatsapp").value = cfg.WhatsApp_Pedidos || "";
       document.getElementById("cfg-tipo").value = cfg.Tipo_Negocio || "";
+     if (!document.getElementById("cfg-tipo").value) document.getElementById("cfg-tipo").selectedIndex = 0;
+
           if (document.getElementById("cfg-pie-ticket")) document.getElementById("cfg-pie-ticket").value = cfg.Pie_Ticket || "¡Muchas gracias! Quedo atento.";
 
       document.getElementById("cfg-logo-url").value = cfg.Logo_URL || "";
