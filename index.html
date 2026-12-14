@@ -1175,6 +1175,8 @@ async function apiPost(payload) {
     }
 
     function renderProductsGrid(list) {
+          document.getElementById("loading-skeleton")?.classList.add("hidden");
+
       const grid = document.getElementById("products-grid");
       const empty = document.getElementById("empty-state");
       document.getElementById("products-count").textContent = `${list.length} producto${list.length === 1 ? "" : "s"}`;
