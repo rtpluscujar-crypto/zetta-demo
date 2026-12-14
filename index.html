@@ -50,7 +50,8 @@
   <!-- HEADER / BANNER -->
   <header class="relative bg-slate-900 text-white shadow-lg">
     <!-- Banner de fondo -->
-    <div class="relative h-44 sm:h-56 w-full overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-emerald-950">
+        <div id="header-banner-bg" class="relative h-44 sm:h-56 w-full overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-emerald-950 transition-all duration-500">
+
       <img id="header-banner" src="" alt="Banner del Negocio" class="w-full h-full object-cover opacity-55 transition-opacity duration-500 hidden" />
       <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-slate-950/30"></div>
 
@@ -974,28 +975,29 @@ async function apiPost(payload) {
   await fetch(API_URL, { method: "POST", mode: "no-cors", body });
 }
 
-    function getRubroPreset(tipo) {
+        function getRubroPreset(tipo) {
       const t = String(tipo || "").toLowerCase();
       if (t.includes("comida") || t.includes("burger") || t.includes("pizza") || t.includes("arepa") || t.includes("restaurante")) {
-        return { btnText: "+ Pedir", promoTag: "🔥 COMBO DEL DÍA", searchPh: "Buscar plato, combo, bebida...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"] };
+        return { btnText: "+ Pedir", promoTag: "🔥 COMBO DEL DÍA", searchPh: "Buscar plato, combo, bebida...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"], bannerBg: "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 55%, #d97706 100%)", icon: "🍔" };
       }
       if (t.includes("panader") || t.includes("reposter") || t.includes("pastel")) {
-        return { btnText: "+ Encargar", promoTag: "🥐 HORNADA DEL DÍA", searchPh: "Buscar pan, torta, dulce...", modes: ["🛵 Delivery", "🏪 Retiro", "☕ En Local"] };
+        return { btnText: "+ Encargar", promoTag: "🥐 HORNADA DEL DÍA", searchPh: "Buscar pan, torta, dulce...", modes: ["🛵 Delivery", "🏪 Retiro", "☕ En Local"], bannerBg: "linear-gradient(135deg, #451a03 0%, #92400e 55%, #d97706 100%)", icon: "🥐" };
       }
       if (t.includes("licor") || t.includes("bebida")) {
-        return { btnText: "+ Agregar", promoTag: "🍾 COMBO NOCTURNO", searchPh: "Buscar combo, cerveza, ron, hielo...", modes: ["🛵 Delivery", "🏪 Retiro", "🧊 Frío al momento"] };
+        return { btnText: "+ Agregar", promoTag: "🍾 COMBO NOCTURNO", searchPh: "Buscar combo, cerveza, ron, hielo...", modes: ["🛵 Delivery", "🏪 Retiro", "🧊 Frío al momento"], bannerBg: "linear-gradient(135deg, #09090b 0%, #18181b 60%, #854d0e 100%)", icon: "🍾" };
       }
       if (t.includes("barber") || t.includes("salón") || t.includes("salon") || t.includes("clínica") || t.includes("clinica") || t.includes("consultorio")) {
-        return { btnText: "📅 Agendar", promoTag: "✨ PROMO / PAQUETE", searchPh: "Buscar servicio, corte, consulta...", modes: ["🏠 A domicilio", "💈 En local", "📅 Reservar cita"] };
+        return { btnText: "📅 Agendar", promoTag: "✨ PROMO / PAQUETE", searchPh: "Buscar servicio, corte, consulta...", modes: ["🏠 A domicilio", "💈 En local", "📅 Reservar cita"], bannerBg: "linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f172a 100%)", icon: "💈" };
       }
       if (t.includes("inmobil") || t.includes("vehíc") || t.includes("vehic") || t.includes("catálogo") || t.includes("catalogo")) {
-        return { btnText: "📲 Consultar", promoTag: "⭐ DESTACADO", searchPh: "Buscar inmueble, vehículo, zona...", modes: ["📍 Agendar visita", "📹 Videollamada", "📄 Solicitar ficha"] };
+        return { btnText: "📲 Consultar", promoTag: "⭐ DESTACADO", searchPh: "Buscar inmueble, vehículo, zona...", modes: ["📍 Agendar visita", "📹 Videollamada", "📄 Solicitar ficha"], bannerBg: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%)", icon: "🏠" };
       }
       if (t.includes("repuesto") || t.includes("farmacia") || t.includes("ferreter")) {
-        return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA ESPECIAL", searchPh: "Buscar por nombre o código...", modes: ["🛵 Delivery", "🏪 Retiro en tienda", "📦 Envío"] };
+        return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA ESPECIAL", searchPh: "Buscar por nombre o código...", modes: ["🛵 Delivery", "🏪 Retiro en tienda", "📦 Envío"], bannerBg: "linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%)", icon: "🔧" };
       }
-      return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA DE LA SEMANA", searchPh: "Buscar producto...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"] };
+      return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA DE LA SEMANA", searchPh: "Buscar producto...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #064e3b 0%, #065f46 55%, #0f172a 100%)", icon: "🛒" };
     }
+
 
 
     // =========================================================================
@@ -1031,6 +1033,10 @@ async function apiPost(payload) {
       if (bLoc) bLoc.textContent = preset.modes[2];
       const promoBadge = document.querySelector("#promo-card span, #promo-section span");
       if (promoBadge && promoBadge.textContent.includes("Promo")) promoBadge.textContent = preset.promoTag;
+      const bannerBgEl = document.getElementById("header-banner-bg");
+      if (bannerBgEl) bannerBgEl.style.background = preset.bannerBg;
+      const logoFallbackEl = document.getElementById("header-logo-fallback");
+      if (logoFallbackEl && !cfg.Logo_URL) logoFallbackEl.textContent = preset.icon;
 
       const logoImg = document.getElementById("header-logo");
       const logoFallback = document.getElementById("header-logo-fallback");
