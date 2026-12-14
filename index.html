@@ -1769,11 +1769,9 @@ async function apiPost(payload) {
     function populateConfigForm() {
       const cfg = storeState.configuracion || {};
       document.getElementById("cfg-nombre").value = cfg.Nombre_Negocio || "";
-      document.getElementById("cfg-whatsapp").value = cfg.WhatsApp_Pedidos || "";
-      document.getElementById("cfg-tipo").value = cfg.Tipo_Negocio || "";
-     if (!document.getElementById("cfg-tipo").value) document.getElementById("cfg-tipo").selectedIndex = 0;
-
-          if (document.getElementById("cfg-pie-ticket")) document.getElementById("cfg-pie-ticket").value = cfg.Pie_Ticket || "¡Muchas gracias! Quedo atento.";
+            const promoSec = document.getElementById("promo-section");
+      if (promoSec) promoSec.style.background = preset.bannerBg;
+      if (promoSec && promoSec.firstElementChild) promoSec.firstElementChild.style.background = preset.bannerBg;
 
       document.getElementById("cfg-logo-url").value = cfg.Logo_URL || "";
       document.getElementById("cfg-logo-preview").src = cfg.Logo_URL || FALLBACK_IMG;
