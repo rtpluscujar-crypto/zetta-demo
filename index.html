@@ -959,11 +959,8 @@ updateAdminQRCard();
           } else if (showNotify) {
             showToast("Sin conexión nueva; mostrando catálogo guardado.", "error");
           }
-              } finally {
+       } finally {
         document.getElementById("loading-skeleton")?.classList.add("hidden");
-      }
-
-
         if (refreshIcon) refreshIcon.classList.remove("animate-spin");
       }
     }
