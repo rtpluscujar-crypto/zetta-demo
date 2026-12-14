@@ -975,28 +975,29 @@ async function apiPost(payload) {
   await fetch(API_URL, { method: "POST", mode: "no-cors", body });
 }
 
-        function getRubroPreset(tipo) {
+            function getRubroPreset(tipo) {
       const t = String(tipo || "").toLowerCase();
       if (t.includes("comida") || t.includes("burger") || t.includes("pizza") || t.includes("arepa") || t.includes("restaurante")) {
-        return { btnText: "+ Pedir", promoTag: "🔥 COMBO DEL DÍA", searchPh: "Buscar plato, combo, bebida...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"], bannerBg: "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 55%, #d97706 100%)", icon: "🍔" };
+        return { btnText: "+ Pedir", promoTag: "🔥 COMBO DEL DÍA", searchPh: "Buscar plato, combo, bebida...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"], bannerBg: "linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #f59e0b 100%)", main: "#dc2626", dark: "#991b1b", pageBg: "#fffbeb", icon: "🍔" };
       }
       if (t.includes("panader") || t.includes("reposter") || t.includes("pastel")) {
-        return { btnText: "+ Encargar", promoTag: "🥐 HORNADA DEL DÍA", searchPh: "Buscar pan, torta, dulce...", modes: ["🛵 Delivery", "🏪 Retiro", "☕ En Local"], bannerBg: "linear-gradient(135deg, #451a03 0%, #92400e 55%, #d97706 100%)", icon: "🥐" };
+        return { btnText: "+ Encargar", promoTag: "🥐 HORNADA DEL DÍA", searchPh: "Buscar pan, torta, dulce...", modes: ["🛵 Delivery", "🏪 Retiro", "☕ En Local"], bannerBg: "linear-gradient(135deg, #78350f 0%, #b45309 55%, #f59e0b 100%)", main: "#b45309", dark: "#78350f", pageBg: "#fefce8", icon: "🥐" };
       }
       if (t.includes("licor") || t.includes("bebida")) {
-        return { btnText: "+ Agregar", promoTag: "🍾 COMBO NOCTURNO", searchPh: "Buscar combo, cerveza, ron, hielo...", modes: ["🛵 Delivery", "🏪 Retiro", "🧊 Frío al momento"], bannerBg: "linear-gradient(135deg, #09090b 0%, #18181b 60%, #854d0e 100%)", icon: "🍾" };
+        return { btnText: "+ Agregar", promoTag: "🍾 COMBO NOCTURNO", searchPh: "Buscar combo, cerveza, ron, hielo...", modes: ["🛵 Delivery", "🏪 Retiro", "🧊 Frío al momento"], bannerBg: "linear-gradient(135deg, #09090b 0%, #18181b 55%, #ca8a04 100%)", main: "#18181b", dark: "#ca8a04", pageBg: "#f4f4f5", icon: "🍾" };
       }
       if (t.includes("barber") || t.includes("salón") || t.includes("salon") || t.includes("clínica") || t.includes("clinica") || t.includes("consultorio")) {
-        return { btnText: "📅 Agendar", promoTag: "✨ PROMO / PAQUETE", searchPh: "Buscar servicio, corte, consulta...", modes: ["🏠 A domicilio", "💈 En local", "📅 Reservar cita"], bannerBg: "linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f172a 100%)", icon: "💈" };
+        return { btnText: "📅 Agendar", promoTag: "✨ PROMO / PAQUETE", searchPh: "Buscar servicio, corte, consulta...", modes: ["🏠 A domicilio", "💈 En local", "📅 Reservar cita"], bannerBg: "linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #0284c7 100%)", main: "#3730a3", dark: "#1e1b4b", pageBg: "#eef2ff", icon: "💈" };
       }
       if (t.includes("inmobil") || t.includes("vehíc") || t.includes("vehic") || t.includes("catálogo") || t.includes("catalogo")) {
-        return { btnText: "📲 Consultar", promoTag: "⭐ DESTACADO", searchPh: "Buscar inmueble, vehículo, zona...", modes: ["📍 Agendar visita", "📹 Videollamada", "📄 Solicitar ficha"], bannerBg: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%)", icon: "🏠" };
+        return { btnText: "📲 Consultar", promoTag: "⭐ DESTACADO", searchPh: "Buscar inmueble, vehículo, zona...", modes: ["📍 Agendar visita", "📹 Videollamada", "📄 Solicitar ficha"], bannerBg: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 60%, #0ea5e9 100%)", main: "#1d4ed8", dark: "#1e3a8a", pageBg: "#eff6ff", icon: "🏠" };
       }
       if (t.includes("repuesto") || t.includes("farmacia") || t.includes("ferreter")) {
-        return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA ESPECIAL", searchPh: "Buscar por nombre o código...", modes: ["🛵 Delivery", "🏪 Retiro en tienda", "📦 Envío"], bannerBg: "linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0284c7 100%)", icon: "🔧" };
+        return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA ESPECIAL", searchPh: "Buscar por nombre o código...", modes: ["🛵 Delivery", "🏪 Retiro en tienda", "📦 Envío"], bannerBg: "linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #0284c7 100%)", main: "#0f766e", dark: "#115e59", pageBg: "#f0fdfa", icon: "🔧" };
       }
-      return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA DE LA SEMANA", searchPh: "Buscar producto...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #064e3b 0%, #065f46 55%, #0f172a 100%)", icon: "🛒" };
+      return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA DE LA SEMANA", searchPh: "Buscar producto...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #064e3b 0%, #059669 55%, #10b981 100%)", main: "#059669", dark: "#065f46", pageBg: "#f8fafc", icon: "🛒" };
     }
+
 
 
 
@@ -1033,10 +1034,18 @@ async function apiPost(payload) {
       if (bLoc) bLoc.textContent = preset.modes[2];
       const promoBadge = document.querySelector("#promo-card span, #promo-section span");
       if (promoBadge && promoBadge.textContent.includes("Promo")) promoBadge.textContent = preset.promoTag;
-      const bannerBgEl = document.getElementById("header-banner-bg");
-      if (bannerBgEl) bannerBgEl.style.background = preset.bannerBg;
+            const bannerBgEl = document.getElementById("header-banner-bg");
+      if (bannerBgEl) {
+        bannerBgEl.style.background = preset.bannerBg;
+        const overlayEl = bannerBgEl.querySelector("div");
+        if (overlayEl) overlayEl.style.opacity = cfg.Banner_URL ? "0.85" : "0.25";
+      }
+      document.documentElement.style.setProperty("--zetta-main", preset.main);
+      document.documentElement.style.setProperty("--zetta-dark", preset.dark);
+      document.body.style.backgroundColor = preset.pageBg;
       const logoFallbackEl = document.getElementById("header-logo-fallback");
       if (logoFallbackEl && !cfg.Logo_URL) logoFallbackEl.textContent = preset.icon;
+
 
       const logoImg = document.getElementById("header-logo");
       const logoFallback = document.getElementById("header-logo-fallback");
