@@ -1812,6 +1812,7 @@ async function apiPost(payload) {
       try {
         await apiPost(payload);
                 applyStoreTheme(payload.Color_Tema);
+                STORE_CONFIG.Tipo_Negocio = payload.Tipo_Negocio;
         STORE_CONFIG.Cinta_Promo = payload.Cinta_Promo;
         renderHeaderAndPromo();
 
