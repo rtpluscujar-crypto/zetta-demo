@@ -1074,7 +1074,9 @@ async function apiPost(payload) {
       updateDynamicManifest(nombre, cfg.Logo_URL);
 
       // Promo del día
-      const promoSec = document.getElementById("promo-section");
+            if (promoSec) promoSec.style.background = preset.bannerBg;
+      if (promoSec && promoSec.firstElementChild) promoSec.firstElementChild.style.background = preset.bannerBg;
+
       if (String(cfg.Promo_Activa || "").trim().toUpperCase() === "SI") {
         document.getElementById("promo-title").textContent = cfg.Promo_Titulo || "Promoción Especial";
         const rawPromoPrice = String(cfg.Promo_Precio || "").trim();
