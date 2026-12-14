@@ -1071,6 +1071,8 @@ async function apiPost(payload) {
       updateDynamicManifest(nombre, cfg.Logo_URL);
 
       // Promo del día
+            const promoSec = document.getElementById("promo-section");
+
             if (promoSec) promoSec.style.background = preset.bannerBg;
       if (promoSec && promoSec.firstElementChild) promoSec.firstElementChild.style.background = preset.bannerBg;
       
