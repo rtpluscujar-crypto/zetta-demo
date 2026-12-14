@@ -384,15 +384,31 @@
             </div>
                             <div class="sm:col-span-2">
                   <label class="block text-xs font-bold text-slate-700 mb-1">🏪 Plantilla / Rubro del Negocio</label>
-                  <select id="cfg-tipo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white font-semibold outline-none focus:border-slate-900">
-                    <option value="Bodegón / Minimarket">🛒 Bodegón / Minimarket / Frutería (Ofertas y Compra Rápida)</option>
-                    <option value="Comida Rápida">🍔 Comida Rápida / Burgers / Pizzería (Menú y Pedidos)</option>
-                    <option value="Panadería / Repostería">🥐 Panadería / Pastelería / Repostería (Hornadas y Encargos)</option>
-                    <option value="Licorería">🍾 Licorería / Bebidas (Vitrina Nocturna y Combos)</option>
-                    <option value="Barbería / Salón / Clínica">💇‍♂️ Barbería / Salón / Consultorio (Servicios y Citas)</option>
-                    <option value="Inmobiliaria / Vehículos">🏠 Inmobiliaria / Vehículos / Catálogo (Fichas y Visitas)</option>
-                    <option value="Repuestos / Farmacia">🔧 Repuestos / Farmacia / Ferretería (Búsqueda Rápida)</option>
+                                    <select id="cfg-tipo" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-white font-bold outline-none focus:border-slate-900">
+                    <option value="Bodegón">🍷 Bodegón • Vinos y Delicateses</option>
+                    <option value="Bodega">🏪 Bodega • Víveres de Barrio</option>
+                    <option value="Minimercado">🛒 Minimercado • Abasto y Hogar</option>
+                    <option value="Frutería">🍎 Frutería • Frutas y Verduras</option>
+                    <option value="Carnicería">🥩 Carnicería • Cortes y Parrilla</option>
+                    <option value="Charcutería">🧀 Charcutería • Quesos y Embutidos</option>
+                    <option value="Panadería">🥐 Panadería • Pan y Repostería</option>
+                    <option value="Comida Rápida">🍔 Comida Rápida • Burgers y Combos</option>
+                    <option value="Arepera">🫓 Arepera • Arepas y Desayunos</option>
+                    <option value="Pizzería">🍕 Pizzería • Pizzas y Pastas</option>
+                    <option value="Comida China">🥡 Comida China • Arroz y Lumpia</option>
+                    <option value="Restaurante">🍽️ Restaurante • Menú Ejecutivo</option>
+                    <option value="Heladería">🍨 Heladería • Helados y Postres</option>
+                    <option value="Licorería">🍾 Licorería • Bebidas y Hielo</option>
+                    <option value="Barbería">💈 Barbería • Cortes y Citas</option>
+                    <option value="Peluquería">💇‍♀️ Peluquería • Salón y Estética</option>
+                    <option value="Farmacia">💊 Farmacia • Salud y Cuidado</option>
+                    <option value="Ferretería">🛠️ Ferretería • Herramientas</option>
+                    <option value="Repuestos">🔧 Repuestos • Automotriz</option>
+                    <option value="Computación">💻 Computación • Laptops y PC</option>
+                    <option value="Tecnología">📱 Tecnología • Accesorios</option>
+                    <option value="Inmobiliaria">🏠 Inmobiliaria • Casas y Alquiler</option>
                   </select>
+
                 </div>
 
           <div>
@@ -975,13 +991,32 @@ async function apiPost(payload) {
             function getRubroPreset(tipo) {
       const t = String(tipo || "").toLowerCase();
       if (t.includes("comida") || t.includes("burger") || t.includes("pizza") || t.includes("arepa") || t.includes("restaurante")) {
-        return { btnText: "+ Pedir", promoTag: "🔥 COMBO DEL DÍA", searchPh: "Buscar plato, combo, bebida...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"], bannerBg: "linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #f59e0b 100%)", main: "#dc2626", dark: "#991b1b", pageBg: "#fffbeb", icon: "🍔" };
-      }
-      if (t.includes("panader") || t.includes("reposter") || t.includes("pastel")) {
-        return { btnText: "+ Encargar", promoTag: "🥐 HORNADA DEL DÍA", searchPh: "Buscar pan, torta, dulce...", modes: ["🛵 Delivery", "🏪 Retiro", "☕ En Local"], bannerBg: "linear-gradient(135deg, #78350f 0%, #b45309 55%, #f59e0b 100%)", main: "#b45309", dark: "#78350f", pageBg: "#fefce8", icon: "🥐" };
-      }
-      if (t.includes("licor") || t.includes("bebida")) {
-        return { btnText: "+ Agregar", promoTag: "🍾 COMBO NOCTURNO", searchPh: "Buscar combo, cerveza, ron, hielo...", modes: ["🛵 Delivery", "🏪 Retiro", "🧊 Frío al momento"], bannerBg: "linear-gradient(135deg, #09090b 0%, #18181b 55%, #ca8a04 100%)", main: "#18181b", dark: "#ca8a04", pageBg: "#f4f4f5", icon: "🍾" };
+            function getRubroPreset(tipo) {
+      const t = String(tipo || "").toLowerCase();
+      if (t.includes("bodega")) return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA DEL DÍA", searchPh: "Buscar víveres, granos, bebidas...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #065f46 0%, #059669 100%)", main: "#059669", dark: "#065f46", pageBg: "#f8fafc", icon: "🏪", bannerImg: "banners/bodega.jpg", promoImg: "Promos/minimercado_promo.jpeg" };
+      if (t.includes("minimercado") || t.includes("minimarket")) return { btnText: "+ Agregar", promoTag: "🛒 COMBO AHORRO", searchPh: "Buscar producto, víveres...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #065f46 0%, #10b981 100%)", main: "#059669", dark: "#065f46", pageBg: "#f8fafc", icon: "🛒", bannerImg: "banners/minimercado.jpg", promoImg: "Promos/minimercado_promo.jpeg" };
+      if (t.includes("fruter")) return { btnText: "+ Agregar", promoTag: "🍎 FRESCO DEL DÍA", searchPh: "Buscar frutas, verduras, hortalizas...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #15803d 0%, #65a30d 100%)", main: "#15803d", dark: "#14532d", pageBg: "#f7fee7", icon: "🍎", bannerImg: "banners/fruteria.jpeg", promoImg: "Promos/fruteria_promo.jpeg" };
+      if (t.includes("carnic")) return { btnText: "+ Agregar", promoTag: "🥩 ESPECIAL PARRILLA", searchPh: "Buscar corte, carne, pollo...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)", main: "#b91c1c", dark: "#7f1d1d", pageBg: "#fef2f2", icon: "🥩", bannerImg: "banners/carnicerias.jpg", promoImg: "Promos/carniceria_promo.jpeg" };
+      if (t.includes("charcut")) return { btnText: "+ Agregar", promoTag: "🧀 COMBO CHARCUTERO", searchPh: "Buscar queso, jamón, embutidos...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #9a3412 0%, #d97706 100%)", main: "#c2410c", dark: "#7c2d12", pageBg: "#fff7ed", icon: "🧀", bannerImg: "banners/charcuteria.jpg", promoImg: "Promos/charcuteria_promo.jpeg" };
+      if (t.includes("panader")) return { btnText: "+ Encargar", promoTag: "🥐 HORNADA DEL DÍA", searchPh: "Buscar pan, torta, dulce...", modes: ["🛵 Delivery", "🏪 Retiro", "☕ En Local"], bannerBg: "linear-gradient(135deg, #78350f 0%, #b45309 100%)", main: "#b45309", dark: "#78350f", pageBg: "#fefce8", icon: "🥐", bannerImg: "banners/panaderia.jpg", promoImg: "Promos/panaderia_promo.jpeg" };
+      if (t.includes("arep")) return { btnText: "+ Pedir", promoTag: "🫓 COMBO AREPERO", searchPh: "Buscar arepa, empanada, jugo...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"], bannerBg: "linear-gradient(135deg, #92400e 0%, #eab308 100%)", main: "#d97706", dark: "#92400e", pageBg: "#fefce8", icon: "🫓", bannerImg: "banners/areperas.jpg", promoImg: "Promos/arepas_promo.jpeg" };
+      if (t.includes("pizz")) return { btnText: "+ Pedir", promoTag: "🍕 PROMO PIZZA", searchPh: "Buscar pizza, pasta, bebida...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"], bannerBg: "linear-gradient(135deg, #991b1b 0%, #ea580c 100%)", main: "#dc2626", dark: "#991b1b", pageBg: "#fff7ed", icon: "🍕", bannerImg: "banners/pizzerias.jpg", promoImg: "Promos/pizzas_promo.jpeg" };
+      if (t.includes("china")) return { btnText: "+ Pedir", promoTag: "🥡 COMBO FAMILIAR", searchPh: "Buscar arroz chino, chop suey, lumpia...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"], bannerBg: "linear-gradient(135deg, #991b1b 0%, #b91c1c 100%)", main: "#b91c1c", dark: "#7f1d1d", pageBg: "#fef2f2", icon: "🥡", bannerImg: "banners/comidachina.jpg", promoImg: "Promos/comidachina_promo.jpeg" };
+      if (t.includes("restaur")) return { btnText: "+ Pedir", promoTag: "🍽️ PLATO DEL DÍA", searchPh: "Buscar plato, sopa, menú...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"], bannerBg: "linear-gradient(135deg, #1e293b 0%, #b45309 100%)", main: "#b45309", dark: "#1e293b", pageBg: "#f8fafc", icon: "🍽️", bannerImg: "banners/restaurant.jpg", promoImg: "Promos/hamburguesa_promo.jpeg" };
+      if (t.includes("comida")) return { btnText: "+ Pedir", promoTag: "🔥 COMBO DEL DÍA", searchPh: "Buscar hamburguesa, perro, papas...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍽️ Comer aquí"], bannerBg: "linear-gradient(135deg, #991b1b 0%, #dc2626 100%)", main: "#dc2626", dark: "#991b1b", pageBg: "#fffbeb", icon: "🍔", bannerImg: "banners/comidarapida.jpg", promoImg: "Promos/hamburguesa_promo.jpeg" };
+      if (t.includes("helad")) return { btnText: "+ Pedir", promoTag: "🍨 DULCE PROMO", searchPh: "Buscar helado, barquilla, malteada...", modes: ["🛵 Delivery", "🥡 Para llevar", "🍨 En Local"], bannerBg: "linear-gradient(135deg, #be185d 0%, #ec4899 100%)", main: "#db2777", dark: "#9d174d", pageBg: "#fdf2f8", icon: "🍨", bannerImg: "banners/heladeria.jpeg", promoImg: "Promos/heladeria_promo.jpeg" };
+      if (t.includes("licor")) return { btnText: "+ Agregar", promoTag: "🍾 COMBO NOCTURNO", searchPh: "Buscar cerveza, ron, whisky, hielo...", modes: ["🛵 Delivery", "🏪 Retiro", "🧊 Frío al momento"], bannerBg: "linear-gradient(135deg, #09090b 0%, #18181b 100%)", main: "#18181b", dark: "#ca8a04", pageBg: "#f4f4f5", icon: "🍾", bannerImg: "banners/licoreria.jpg", promoImg: "Promos/licoreria_promo.jpg" };
+      if (t.includes("barber")) return { btnText: "📅 Agendar", promoTag: "💈 PROMO CORTE + BARBA", searchPh: "Buscar corte, barba, cejas...", modes: ["🏠 A domicilio", "💈 En barbería", "📅 Reservar cita"], bannerBg: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", main: "#1e293b", dark: "#0f172a", pageBg: "#f1f5f9", icon: "💈", bannerImg: "banners/barbaria.jpg", promoImg: "Promos/barberia_promo.jpeg" };
+      if (t.includes("peluq")) return { btnText: "📅 Agendar", promoTag: "💇‍♀️ PROMO BELLEZA", searchPh: "Buscar secado, tinte, uñas...", modes: ["🏠 A domicilio", "💇‍♀️ En salón", "📅 Reservar cita"], bannerBg: "linear-gradient(135deg, #831843 0%, #be185d 100%)", main: "#be185d", dark: "#831843", pageBg: "#fdf2f8", icon: "💇‍♀️", bannerImg: "banners/barbaria.jpg", promoImg: "Promos/peluqueria_promo.jpeg" };
+      if (t.includes("farmac")) return { btnText: "+ Agregar", promoTag: "💊 SALUD Y AHORRO", searchPh: "Buscar medicamento, cuidado personal...", modes: ["🛵 Delivery", "🏪 Retiro", "📦 Envío"], bannerBg: "linear-gradient(135deg, #0f766e 0%, #0284c7 100%)", main: "#0f766e", dark: "#115e59", pageBg: "#f0fdfa", icon: "💊", bannerImg: "banners/farmacias.jpg", promoImg: "Promos/farmacia_promo.jpeg" };
+      if (t.includes("ferret")) return { btnText: "+ Agregar", promoTag: "🛠️ OFERTA FERRETERA", searchPh: "Buscar herramienta, pintura, tornillo...", modes: ["🛵 Delivery", "🏪 Retiro", "📦 Envío"], bannerBg: "linear-gradient(135deg, #1e3a8a 0%, #d97706 100%)", main: "#1d4ed8", dark: "#1e3a8a", pageBg: "#eff6ff", icon: "🛠️", bannerImg: "banners/ferreterias.jpeg", promoImg: "Promos/ferreteria_promo.jpeg" };
+      if (t.includes("repuest")) return { btnText: "+ Agregar", promoTag: "🔧 OFERTA REPUESTOS", searchPh: "Buscar repuesto, aceite, filtro...", modes: ["🛵 Delivery", "🏪 Retiro", "📦 Envío"], bannerBg: "linear-gradient(135deg, #0f172a 0%, #0369a1 100%)", main: "#0369a1", dark: "#0f172a", pageBg: "#f0f9ff", icon: "🔧", bannerImg: "banners/repuestos.jpeg", promoImg: "Promos/repuestos_promo.png" };
+      if (t.includes("comput")) return { btnText: "+ Agregar", promoTag: "💻 OFERTA TECH", searchPh: "Buscar laptop, PC, componente...", modes: ["🛵 Delivery", "🏪 Retiro", "📦 Envío"], bannerBg: "linear-gradient(135deg, #0f172a 0%, #3730a3 100%)", main: "#3730a3", dark: "#1e1b4b", pageBg: "#eef2ff", icon: "💻", bannerImg: "banners/computacion.jpg", promoImg: "Promos/laptop_promo.jpeg" };
+      if (t.includes("tecnol")) return { btnText: "+ Agregar", promoTag: "📱 PROMO ACCESORIOS", searchPh: "Buscar cargador, audífono, forro...", modes: ["🛵 Delivery", "🏪 Retiro", "📦 Envío"], bannerBg: "linear-gradient(135deg, #1e1b4b 0%, #0284c7 100%)", main: "#0284c7", dark: "#1e1b4b", pageBg: "#f0f9ff", icon: "📱", bannerImg: "banners/tecnologia.jpg", promoImg: "Promos/accesorios_promo.jpeg" };
+      if (t.includes("inmobil")) return { btnText: "📲 Consultar", promoTag: "⭐ PROPIEDAD DESTACADA", searchPh: "Buscar casa, apartamento, local, zona...", modes: ["📍 Agendar visita", "📹 Videollamada", "📄 Solicitar ficha"], bannerBg: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%)", main: "#1d4ed8", dark: "#1e3a8a", pageBg: "#eff6ff", icon: "🏠", bannerImg: "banners/inmobiliaria.jpg", promoImg: "Promos/inmobiliaria_promo.jpg" };
+      return { btnText: "+ Agregar", promoTag: "🍷 DESTACADO BODEGÓN", searchPh: "Buscar producto, vino, delicateses...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #064e3b 0%, #059669 100%)", main: "#059669", dark: "#065f46", pageBg: "#f8fafc", icon: "🍷", bannerImg: "banners/bodegon.jpg", promoImg: "Promos/licoreria_promo.jpg" };
+    }
+
       }
       if (t.includes("barber") || t.includes("salón") || t.includes("salon") || t.includes("clínica") || t.includes("clinica") || t.includes("consultorio")) {
         return { btnText: "📅 Agendar", promoTag: "✨ PROMO / PAQUETE", searchPh: "Buscar servicio, corte, consulta...", modes: ["🏠 A domicilio", "💈 En local", "📅 Reservar cita"], bannerBg: "linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #0284c7 100%)", main: "#3730a3", dark: "#1e1b4b", pageBg: "#eef2ff", icon: "💈" };
@@ -1059,14 +1094,16 @@ async function apiPost(payload) {
         logoFallback.classList.remove("hidden");
       }
 
-      const bannerImg = document.getElementById("header-banner");
-      if (cfg.Banner_URL) {
-        bannerImg.src = cfg.Banner_URL;
+            const bannerImg = document.getElementById("header-banner");
+      const activeBanner = cfg.Banner_URL || preset.bannerImg;
+      if (activeBanner) {
+        bannerImg.src = activeBanner;
         bannerImg.classList.remove("hidden");
         bannerImg.onerror = () => bannerImg.classList.add("hidden");
       } else {
         bannerImg.classList.add("hidden");
       }
+
 
       updateDynamicManifest(nombre, cfg.Logo_URL);
 
@@ -1081,9 +1118,11 @@ async function apiPost(payload) {
         document.getElementById("promo-title").textContent = cfg.Promo_Titulo || "Promoción Especial";
         const rawPromoPrice = String(cfg.Promo_Precio || "").trim();
         document.getElementById("promo-price").textContent = rawPromoPrice.startsWith("$") ? rawPromoPrice : formatUSD(rawPromoPrice);
-        const promoImg = document.getElementById("promo-img");
-        promoImg.src = cfg.Promo_Imagen_URL || FALLBACK_IMG;
+                const promoImg = document.getElementById("promo-img");
+        const activePromoImg = cfg.Promo_Imagen_URL || preset.promoImg || FALLBACK_IMG;
+        promoImg.src = activePromoImg;
         promoImg.onerror = () => { promoImg.src = FALLBACK_IMG; };
+promoImg.src = FALLBACK_IMG; };
         promoSec.classList.remove("hidden");
       } else {
         promoSec.classList.add("hidden");
