@@ -1131,9 +1131,21 @@ async function apiPost(payload) {
         bannerImg.classList.add("hidden");
       }
 
-
+  if (String(cfg.Promo_Activa || "").trim().toUpperCase().startsWith("SI") || String(cfg.Promo_Activa || "").trim().toUpperCase().startsWith("SÍ")) {
+        document.getElementById("promo-title").textContent = cfg.Promo_Titulo || "Promoción Especial";
+        document.getElementById("promo-desc").textContent = cfg.Promo_Descripcion || "";
+        document.getElementById("promo-price").textContent = cfg.Promo_Precio || "";
+        const promoImg = document.getElementById("promo-img");
+        const activePromoImg = cfg.Promo_Imagen_URL || (preset.promoImg ? "./" + preset.promoImg : "") || FALLBACK_IMG;
+        promoImg.onerror = () => {
+          if (promoImg.src.endsWith(".jpeg")) promoImg.src = promoImg.src.replace(/\.jpeg$/, ".jpg");
+          else if (promoImg.src.endsWith(".jpg")) promoImg.src = promoImg.src.replace(/\.jpg$/, ".jpeg");
+          else promoImg.src = FALLBACK_IMG;
+        };
+        promoImg.src = activePromoImg;
         promoSec.classList.remove("hidden");
       } else {
+
         promoSec.classList.add("hidden");
       }
     }
