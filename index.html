@@ -35,10 +35,33 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .animate-slide-up { animation: slideUp 0.25s ease-out forwards; }
+        @media print {
+      @page { margin: 0; size: auto; }
+      body * { visibility: hidden !important; }
+      #thermal-receipt-print, #thermal-receipt-print * { visibility: visible !important; }
+      #thermal-receipt-print {
+        display: block !important;
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 58mm !important;
+        max-width: 100% !important;
+        padding: 3mm 2mm !important;
+        margin: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+        font-family: 'Courier New', Courier, monospace !important;
+        font-size: 11px !important;
+        line-height: 1.3 !important;
+      }
+    }
+
+    
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 pb-28 min-h-screen">
-
+  <div id="thermal-receipt-print" class="hidden"></div>
+  
   <!-- TOAST NOTIFICACIONES -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[100] flex flex-col gap-2 pointer-events-none"></div>
   <!-- CINTILLO DE AVISO / PROMO DEL DÍA -->
@@ -49,10 +72,9 @@
 
   <!-- HEADER / BANNER -->
   <header class="relative bg-slate-900 text-white shadow-lg">
-    <!-- Banner de fondo -->
-        <div id="header-banner-bg" class="relative h-44 sm:h-56 w-full overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-emerald-950 transition-all duration-500">
+          <img id="header-banner" src="" alt="Banner" class="hidden w-full h-full object-cover opacity-85" />
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/15 to-transparent"></div>
 
-      <img id="header-banner" src="" alt="Banner del Negocio" class="w-full h-full object-cover opacity-55 transition-opacity duration-500 hidden" />
       <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-slate-950/30"></div>
 
       <!-- Botones superiores discretos -->
@@ -249,7 +271,9 @@
                 <div class="flex gap-2">
                   <button type="button" onclick="copyCartAmount('VES')" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100">📋 Copiar Bs</button>
                   <button type="button" id="btn-copy-cop" onclick="copyCartAmount('COP')" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-amber-700 hover:bg-amber-50">📋 Copiar COP</button>
-                  <button type="button" onclick="copyCartOrderText()" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100">📄 Copiar Pedido</button>
+  <button type="button" onclick="printThermalDeliveryNote()" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800">🖨️ Nota</button>
+               
+   <button type="button" onclick="copyCartOrderText()" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100">📄 Copiar Pedido</button>
                 </div>
                 <button onclick="sendWhatsAppOrder()" class="w-full py-3.5 rounded-xl bg-green-600 hover:bg-green-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-green-600/25 flex items-center justify-center gap-2 transition">
                   <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.219-1.625-1.219-3.094s.766-2.188 1.047-2.484c.266-.297.594-.375.797-.375.203 0 .391.016.563.016.188 0 .422-.063.656.516.25.594.844 2.063.922 2.219.078.156.125.344.016.547-.094.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.141.688-.078.188-.219.797-.922 1.016-1.234.219-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.719-.172 1.422z"/></svg>
@@ -1451,6 +1475,81 @@ async function apiPost(payload) {
         </div>
       `).join("");
     }
+    function printThermalDeliveryNote() {
+      if (!cart || cart.length === 0) {
+        showToast("El carrito está vacío", "error");
+        return;
+      }
+      const cfg = storeState.configuracion || {};
+      const name = (document.getElementById("cust-name")?.value || "Cliente Mostrador").trim();
+      const address = (document.getElementById("cust-address")?.value || "").trim();
+      const notes = (document.getElementById("cust-notes")?.value || "").trim();
+      const payment = (document.getElementById("cust-payment")?.value || "Por definir").trim();
+      const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
+      const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
+      const copOn = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
+      const now = new Date();
+      const fechaStr = now.toLocaleDateString("es-VE") + " " + now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
+
+      let total = 0;
+      const rowsHtml = cart.map(item => {
+        const unit = parsePrice(item.Precio_USD);
+        const sub = unit * item.qty;
+        total += sub;
+        const subBs = tasaVen > 0 ? `<div style="font-size:10px;">Bs. ${(sub * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>` : "";
+        const noteHtml = item.note ? `<div style="font-size:10px;">* ${escapeHtml(item.note)}</div>` : "";
+        return `
+          <div style="margin-bottom:5px;border-bottom:1px dashed #999;padding-bottom:4px;">
+            <div style="font-weight:bold;">${item.qty}x ${escapeHtml(item.Nombre)}</div>
+            <div style="display:flex;justify-content:space-between;">
+              <span>Unit: ${formatUSD(unit)}</span>
+              <span style="font-weight:bold;">${formatUSD(sub)}</span>
+            </div>
+            ${subBs}
+            ${noteHtml}
+          </div>`;
+      }).join("");
+
+      const totalBsHtml = tasaVen > 0
+        ? `<div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL Bs (BCV):</span><span>Bs. ${(total * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>`
+        : "";
+      const totalCopHtml = (copOn && tasaCop > 0)
+        ? `<div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL COP:</span><span>$${Math.round(total * tasaCop).toLocaleString("es-CO")} COP</span></div>`
+        : "";
+
+      const receiptEl = document.getElementById("thermal-receipt-print");
+      receiptEl.innerHTML = `
+        <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+          <div style="font-weight:bold;font-size:13px;text-transform:uppercase;">${escapeHtml(cfg.Nombre_Tienda || "ZettaApps Store")}</div>
+          ${cfg.Telefono_Soporte ? `<div style="font-size:10px;">Tel: ${escapeHtml(cfg.Telefono_Soporte)}</div>` : ""}
+          <div style="font-weight:bold;margin-top:3px;">NOTA DE ENTREGA</div>
+          <div style="font-size:10px;">${fechaStr}</div>
+        </div>
+        <div style="border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;font-size:10px;">
+          <div><strong>Cliente:</strong> ${escapeHtml(name)}</div>
+          <div><strong>Modalidad:</strong> ${escapeHtml(deliveryMode || "Retiro")}</div>
+          ${address ? `<div><strong>Dirección:</strong> ${escapeHtml(address)}</div>` : ""}
+          <div><strong>Pago:</strong> ${escapeHtml(payment)}</div>
+          ${notes ? `<div><strong>Nota:</strong> ${escapeHtml(notes)}</div>` : ""}
+        </div>
+        <div>${rowsHtml}</div>
+        <div style="border-top:1px dashed #000;padding-top:6px;margin-top:4px;font-size:11px;">
+          <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:12px;">
+            <span>TOTAL REF ($):</span>
+            <span>${formatUSD(total)}</span>
+          </div>
+          ${totalBsHtml}
+          ${totalCopHtml}
+        </div>
+        <div style="text-align:center;border-top:1px dashed #000;padding-top:6px;margin-top:8px;font-size:9px;">
+          <div>DOCUMENTO NO FISCAL</div>
+          <div>USO INTERNO DE DESPACHO</div>
+          <div style="margin-top:3px;">Powered by ZettaApps</div>
+        </div>
+      `;
+      setTimeout(() => window.print(), 120);
+    }
+
 
         function buildOrderTicketText(name, address, notes, payment) {
       const cfg = storeState.configuracion || {};
