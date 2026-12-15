@@ -1119,15 +1119,11 @@ async function apiPost(payload) {
       
   if (String(cfg.Promo_Activa || "").trim().toUpperCase().startsWith("SI") || String(cfg.Promo_Activa || "").trim().toUpperCase().startsWith("SÍ")) {
 
-        document.getElementById("promo-title").textContent = cfg.Promo_Titulo || "Promoción Especial";
-        const rawPromoPrice = String(cfg.Promo_Precio || "").trim();
-        document.getElementById("promo-price").textContent = rawPromoPrice.startsWith("$") ? rawPromoPrice : formatUSD(rawPromoPrice);
-                      const activePromoImg = cfg.Promo_Imagen_URL || (preset.promoImg ? "./" + preset.promoImg : "") || FALLBACK_IMG;
-
-        const activePromoImg = cfg.Promo_Imagen_URL || (preset.promoImg ? baseZetta + preset.promoImg : "") || FALLBACK_IMG;
-
+                const promoImg = document.getElementById("promo-img");
+        const activePromoImg = cfg.Promo_Imagen_URL || (preset.promoImg ? "./" + preset.promoImg : "") || FALLBACK_IMG;
         promoImg.src = activePromoImg;
         promoImg.onerror = () => { promoImg.src = FALLBACK_IMG; };
+
 
         promoSec.classList.remove("hidden");
       } else {
