@@ -503,7 +503,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tasa Peso (COP por 1 USD)</label>
-                <input id="cfg-tasa-cop" type="number" step="1" placeholder="Ej: 4100" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+                <input id="cfg-tasa-cop" type="number" step="1" placeholder="Ej: 4100" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm -white" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Horario de Atención</label>
@@ -1061,26 +1061,22 @@ async function apiPost(payload) {
       return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA DE LA SEMANA", searchPh: "Buscar producto...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #064e3b 0%, #059669 55%, #10b981 100%)", main: "#059669", dark: "#065f46", pageBg: "#f8fafc", icon: "🛒" };
     }
 
-    function applyRubroTemplateToForm(tipo) {
+            function applyRubroTemplateToForm(tipo) {
       const preset = getRubroPreset(tipo);
       const baseZetta = "https://" + "zettaapps.online/";
       const bannerInput = document.getElementById("cfg-banner-url");
-      const promoInput = document.getElementById("cfg-promo-img-url");
-      const bannerPrev = document.getElementById("preview-banner-img");
-      const promoPrev = document.getElementById("preview-promo-img");
+      const promoInput = document.getElementById("cfg-promo-url");
 
       if (bannerInput && preset.bannerImg) {
         bannerInput.value = baseZetta + preset.bannerImg;
-        if (bannerPrev) { bannerPrev.src = bannerInput.value; bannerPrev.classList.remove("hidden"); }
+        if (typeof syncPreview === "function") syncPreview("cfg-banner-url", "cfg-banner-preview");
       }
       if (promoInput && preset.promoImg) {
         promoInput.value = baseZetta + preset.promoImg;
-        if (promoPrev) { promoPrev.src = promoInput.value; promoPrev.classList.remove("hidden"); }
+        if (typeof syncPreview === "function") syncPreview("cfg-promo-url", "cfg-promo-preview");
       }
       applyStoreTheme(preset.main);
     }
-
-
 
     // =========================================================================
     // RENDERIZADO DE ENCABEZADO, PROMO Y FILTROS
