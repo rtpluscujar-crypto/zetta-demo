@@ -1920,7 +1920,9 @@ async function apiPost(payload) {
       document.getElementById("cfg-logo-preview").src = cfg.Logo_URL || FALLBACK_IMG;
       document.getElementById("cfg-banner-url").value = cfg.Banner_URL || "";
       document.getElementById("cfg-banner-preview").src = cfg.Banner_URL || FALLBACK_IMG;
-      document.getElementById("cfg-promo-activa").value = String(cfg.Promo_Activa || "NO").trim().toUpperCase() === "SI" ? "SI" : "NO";
+            const pAct = String(cfg.Promo_Activa || "NO").trim().toUpperCase();
+      document.getElementById("cfg-promo-activa").value = (pAct.startsWith("SI") || pAct.startsWith("SÍ")) ? "SI" : "NO";
+
       document.getElementById("cfg-promo-titulo").value = cfg.Promo_Titulo || "";
       document.getElementById("cfg-promo-precio").value = cfg.Promo_Precio || "";
             const tipoVal = String(cfg.Tipo_Negocio || "").trim().toLowerCase();
@@ -1936,6 +1938,7 @@ async function apiPost(payload) {
             document.getElementById("cfg-color-tema").value = cfg.Color_Tema || "emerald";
       applyStoreTheme(cfg.Color_Tema || "emerald");
       if (document.getElementById("cfg-cinta-promo")) document.getElementById("cfg-cinta-promo").value = cfg.Cinta_Promo || "";
+      if (typeof updateAdminQRCard === "function") updateAdminQRCard();
 
  }
 
@@ -1970,20 +1973,19 @@ async function apiPost(payload) {
 
       };
 
+            if (storeState && storeState.configuracion) {
+        Object.assign(storeState.configuracion, payload);
+      }
+      applyStoreTheme(payload.Color_Tema);
+      renderHeaderAndPromo();
+      if (typeof applyFilters === "function") applyFilters();
+      else if (typeof renderProductsGrid === "function") renderProductsGrid(storeState.productos || []);
+
       try {
         await apiPost(payload);
-                applyStoreTheme(payload.Color_Tema);
-   if (storeState && storeState.configuracion) {
-          storeState.configuracion.Tipo_Negocio = payload.Tipo_Negocio;
-          storeState.configuracion.Cinta_Promo = payload.Cinta_Promo;
-          storeState.configuracion.Color_Tema = payload.Color_Tema;
-        }
-        renderHeaderAndPromo();
-        if (typeof applyFilters === "function") applyFilters();
-        else if (typeof renderProductsGrid === "function") renderProductsGrid(storeState.productos || []);
-
         showToast("Configuración guardada en la nube", "success");
         setTimeout(() => fetchStoreData(false), 1200);
+
 
       } catch (err) {
         console.error(err);
