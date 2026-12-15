@@ -1138,6 +1138,7 @@ async function apiPost(payload) {
       } else {
         bannerImg.classList.add("hidden");
       }
+      if (String(cfg.Promo_Activa || "").trim().toUpperCase().startsWith("SI") || String(cfg.Promo_Activa || "").trim().toUpperCase().startsWith("SÍ")) {
 
           const pTitle = document.getElementById("promo-title");
         if (pTitle) pTitle.textContent = cfg.Promo_Titulo || "Promoción Especial";
@@ -1145,6 +1146,7 @@ async function apiPost(payload) {
         if (pDesc) pDesc.textContent = cfg.Promo_Descripcion || "";
         const pPrice = document.getElementById("promo-price");
         if (pPrice) pPrice.textContent = cfg.Promo_Precio || "";
+        const promoImg = document.getElementById("promo-img");
 
         const activePromoImg = cfg.Promo_Imagen_URL || (preset.promoImg ? "./" + preset.promoImg : "") || FALLBACK_IMG;
         promoImg.onerror = () => {
