@@ -1117,6 +1117,14 @@ async function apiPost(payload) {
         logoImg.classList.remove("hidden");
         logoFallback.classList.add("hidden");
         logoImg.onerror = () => {
+                  logoImg.classList.add("hidden");
+          logoFallback.classList.remove("hidden");
+        };
+      } else {
+        logoImg.classList.add("hidden");
+        logoFallback.classList.remove("hidden");
+      }
+
                 const bannerImg = document.getElementById("header-banner");
       const activeBanner = cfg.Banner_URL || (preset.bannerImg ? "./" + preset.bannerImg : "");
       if (activeBanner) {
