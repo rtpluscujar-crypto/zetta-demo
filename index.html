@@ -1066,7 +1066,8 @@ async function apiPost(payload) {
       if (bRet) bRet.textContent = preset.modes[1];
       if (bLoc) bLoc.textContent = preset.modes[2];
       const promoBadge = document.querySelector("#promo-card span, #promo-section span");
-      if (promoBadge && promoBadge.textContent.includes("Promo")) promoBadge.textContent = preset.promoTag;
+            if (promoBadge) promoBadge.textContent = preset.promoTag;
+
             const bannerBgEl = document.getElementById("header-banner-bg");
       if (bannerBgEl) {
         bannerBgEl.style.background = preset.bannerBg;
@@ -1096,7 +1097,9 @@ async function apiPost(payload) {
       }
 
             const bannerImg = document.getElementById("header-banner");
-      const activeBanner = cfg.Banner_URL || preset.bannerImg;
+            const baseZetta = "https://" + "zettaapps.online/";
+      const activeBanner = cfg.Banner_URL || (preset.bannerImg ? baseZetta + preset.bannerImg : "");
+
       if (activeBanner) {
         bannerImg.src = activeBanner;
         bannerImg.classList.remove("hidden");
@@ -1120,7 +1123,9 @@ async function apiPost(payload) {
         const rawPromoPrice = String(cfg.Promo_Precio || "").trim();
         document.getElementById("promo-price").textContent = rawPromoPrice.startsWith("$") ? rawPromoPrice : formatUSD(rawPromoPrice);
               const promoImg = document.getElementById("promo-img");
-        const activePromoImg = cfg.Promo_Imagen_URL || preset.promoImg || FALLBACK_IMG;
+                const baseZetta = "https://" + "zettaapps.online/";
+        const activePromoImg = cfg.Promo_Imagen_URL || (preset.promoImg ? baseZetta + preset.promoImg : "") || FALLBACK_IMG;
+
         promoImg.src = activePromoImg;
         promoImg.onerror = () => { promoImg.src = FALLBACK_IMG; };
 
