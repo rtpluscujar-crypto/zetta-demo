@@ -407,7 +407,8 @@
                     <option value="Computación">💻 Computación • Laptops y PC</option>
                     <option value="Tecnología">📱 Tecnología • Accesorios</option>
                     <option value="Inmobiliaria">🏠 Inmobiliaria • Casas y Alquiler</option>
-                  </select>
+          
+       </select>
 
                 </div>
 
@@ -1118,11 +1119,11 @@ async function apiPost(payload) {
         document.getElementById("promo-title").textContent = cfg.Promo_Titulo || "Promoción Especial";
         const rawPromoPrice = String(cfg.Promo_Precio || "").trim();
         document.getElementById("promo-price").textContent = rawPromoPrice.startsWith("$") ? rawPromoPrice : formatUSD(rawPromoPrice);
-                const promoImg = document.getElementById("promo-img");
+              const promoImg = document.getElementById("promo-img");
         const activePromoImg = cfg.Promo_Imagen_URL || preset.promoImg || FALLBACK_IMG;
         promoImg.src = activePromoImg;
         promoImg.onerror = () => { promoImg.src = FALLBACK_IMG; };
-promoImg.src = FALLBACK_IMG; };
+
         promoSec.classList.remove("hidden");
       } else {
         promoSec.classList.add("hidden");
