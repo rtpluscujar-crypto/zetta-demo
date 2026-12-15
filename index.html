@@ -1811,9 +1811,7 @@ async function apiPost(payload) {
     function populateConfigForm() {
       const cfg = storeState.configuracion || {};
       document.getElementById("cfg-nombre").value = cfg.Nombre_Negocio || "";
-            const promoSec = document.getElementById("promo-section");
-      if (promoSec) promoSec.style.background = preset.bannerBg;
-      if (promoSec && promoSec.firstElementChild) promoSec.firstElementChild.style.background = preset.bannerBg;
+            
 
       document.getElementById("cfg-logo-url").value = cfg.Logo_URL || "";
       document.getElementById("cfg-logo-preview").src = cfg.Logo_URL || FALLBACK_IMG;
