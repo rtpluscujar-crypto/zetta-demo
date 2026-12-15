@@ -1138,6 +1138,8 @@ async function apiPost(payload) {
       } else {
         bannerImg.classList.add("hidden");
       }
+      const promoSec = document.getElementById("promo-section");
+
       if (String(cfg.Promo_Activa || "").trim().toUpperCase().startsWith("SI") || String(cfg.Promo_Activa || "").trim().toUpperCase().startsWith("SÍ")) {
 
           const pTitle = document.getElementById("promo-title");
