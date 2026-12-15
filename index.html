@@ -1061,22 +1061,25 @@ async function apiPost(payload) {
       return { btnText: "+ Agregar", promoTag: "🏷️ OFERTA DE LA SEMANA", searchPh: "Buscar producto...", modes: ["🛵 Delivery", "🏪 Retiro", "🍽️ En Local"], bannerBg: "linear-gradient(135deg, #064e3b 0%, #059669 55%, #10b981 100%)", main: "#059669", dark: "#065f46", pageBg: "#f8fafc", icon: "🛒" };
     }
 
-            function applyRubroTemplateToForm(tipo) {
+                function applyRubroTemplateToForm(tipo) {
       const preset = getRubroPreset(tipo);
       const baseZetta = "https://" + "zettaapps.online/";
       const bannerInput = document.getElementById("cfg-banner-url");
-      const promoInput = document.getElementById("cfg-promo-url");
+      const promoInput = document.getElementById("cfg-promo-url") || document.querySelector('input[placeholder*="URL / Base64"]');
 
       if (bannerInput && preset.bannerImg) {
         bannerInput.value = baseZetta + preset.bannerImg;
+        bannerInput.dispatchEvent(new Event("input", { bubbles: true }));
         if (typeof syncPreview === "function") syncPreview("cfg-banner-url", "cfg-banner-preview");
       }
       if (promoInput && preset.promoImg) {
         promoInput.value = baseZetta + preset.promoImg;
-        if (typeof syncPreview === "function") syncPreview("cfg-promo-url", "cfg-promo-preview");
+        promoInput.dispatchEvent(new Event("input", { bubbles: true }));
+        if (typeof syncPreview === "function" && promoInput.id) syncPreview(promoInput.id, "cfg-promo-preview");
       }
       applyStoreTheme(preset.main);
     }
+
 
     // =========================================================================
     // RENDERIZADO DE ENCABEZADO, PROMO Y FILTROS
