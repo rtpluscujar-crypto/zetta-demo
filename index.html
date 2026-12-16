@@ -1291,14 +1291,6 @@ async function apiPost(payload) {
       }).join("");
     }
 
-
-      pills.innerHTML = allCats.map(c => {
-        const active = c === activeCategory;
-        return `<button onclick="selectCategory('${escapeHtml(c)}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? "bg-emerald-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}">${escapeHtml(c)}</button>`;
-      }).join("");
-    }
-
-
     function selectCategory(cat) {
       activeCategory = cat;
       renderCategoryFilters();
