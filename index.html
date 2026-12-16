@@ -440,6 +440,7 @@
                     <option value="Inmobiliaria">🏠 Inmobiliaria • Casas y Alquiler</option>
           
        </select>
+                  <button type="button" onclick="(function(){ var sel = document.getElementById('cfg-tipo'); var p = getRubroPreset(sel ? sel.value : ''); var base = 'https://' + 'zettaapps.online/'; var bIn = document.getElementById('cfg-banner-url'); var pIn = document.getElementById('cfg-promo-url'); if(bIn && p.bannerImg){ bIn.value = base + p.bannerImg; if(typeof syncPreview==='function') syncPreview('cfg-banner-url','cfg-banner-preview'); } if(pIn && p.promoImg){ pIn.value = base + p.promoImg; if(typeof syncPreview==='function') syncPreview('cfg-promo-url','cfg-promo-preview'); } if(typeof applyStoreTheme==='function') applyStoreTheme(p.main); if(typeof showToast==='function') showToast('Plantilla cargada: ' + (sel ? sel.value : ''), 'success'); })()" class="mt-2 w-full py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 active:scale-95 transition">✨ Cargar banner y promo de esta plantilla</button>
 
                 </div>
 
