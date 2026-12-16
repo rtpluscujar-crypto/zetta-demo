@@ -2174,7 +2174,32 @@ if (typeof fetchBCVRate === "function") fetchBCVRate();
       initZettaApp();
     }
         const MASTER_TEMPLATES_API = "https://script.google.com/macros/s/AKfycbynJ0jUZx39U8mKRuVT-9OkhjxrcXIGXEgu-MYoRkTOBJ_BTX7HtGb8wLl1IoGBvCni/exec";
-    window.zettaPlantillasDB = [];
+        const _bZ = "https://" + "zettaapps.online/";
+    window.zettaPlantillasDB = [
+      { id: "1", rubro: "🍷 Bodegón • Vinos y Delicateses", bannerUrl: _bZ + "banners/bodegon.jpg", promoUrl: _bZ + "Promos/licoreria_promo.jpg" },
+      { id: "2", rubro: "🏪 Bodega • Víveres de Barrio", bannerUrl: _bZ + "banners/bodega.jpg", promoUrl: _bZ + "Promos/minimercado_promo.jpeg" },
+      { id: "3", rubro: "🛒 Minimercado • Abasto y Hogar", bannerUrl: _bZ + "banners/minimercado.jpg", promoUrl: _bZ + "Promos/minimercado_promo.jpeg" },
+      { id: "4", rubro: "🍎 Frutería • Frutas y Verduras", bannerUrl: _bZ + "banners/fruteria.jpeg", promoUrl: _bZ + "Promos/fruteria_promo.jpeg" },
+      { id: "5", rubro: "🥩 Carnicería • Cortes y Parrilla", bannerUrl: _bZ + "banners/carnicerias.jpg", promoUrl: _bZ + "Promos/carniceria_promo.jpeg" },
+      { id: "6", rubro: "🧀 Charcutería • Quesos y Embutidos", bannerUrl: _bZ + "banners/charcuteria.jpg", promoUrl: _bZ + "Promos/charcuteria_promo.jpeg" },
+      { id: "7", rubro: "🥐 Panadería • Pan y Repostería", bannerUrl: _bZ + "banners/panaderia.jpg", promoUrl: _bZ + "Promos/panaderia_promo.jpeg" },
+      { id: "8", rubro: "🍔 Comida Rápida • Burgers y Combos", bannerUrl: _bZ + "banners/comidarapida.jpg", promoUrl: _bZ + "Promos/hamburguesa_promo.jpeg" },
+      { id: "9", rubro: "🫓 Arepera • Arepas y Desayunos", bannerUrl: _bZ + "banners/areperas.jpg", promoUrl: _bZ + "Promos/arepas_promo.jpeg" },
+      { id: "10", rubro: "🍕 Pizzería • Pizzas y Pastas", bannerUrl: _bZ + "banners/pizzerias.jpg", promoUrl: _bZ + "Promos/pizzas_promo.jpeg" },
+      { id: "11", rubro: "🥡 Comida China • Arroz y Lumpia", bannerUrl: _bZ + "banners/comidachina.jpg", promoUrl: _bZ + "Promos/comidachina_promo.jpeg" },
+      { id: "12", rubro: "🍽️ Restaurante • Menú Ejecutivo", bannerUrl: _bZ + "banners/restaurant.jpg", promoUrl: _bZ + "Promos/hamburguesa_promo.jpeg" },
+      { id: "13", rubro: "🍨 Heladería • Helados y Postres", bannerUrl: _bZ + "banners/heladeria.jpeg", promoUrl: _bZ + "Promos/heladeria_promo.jpeg" },
+      { id: "14", rubro: "🍾 Licorería • Bebidas y Hielo", bannerUrl: _bZ + "banners/licoreria.jpg", promoUrl: _bZ + "Promos/licoreria_promo.jpg" },
+      { id: "15", rubro: "💈 Barbería • Cortes y Citas", bannerUrl: _bZ + "banners/barbaria.jpg", promoUrl: _bZ + "Promos/barberia_promo.jpeg" },
+      { id: "16", rubro: "💇‍♀️ Peluquería • Salón y Estética", bannerUrl: _bZ + "banners/barbaria.jpg", promoUrl: _bZ + "Promos/peluqueria_promo.jpeg" },
+      { id: "17", rubro: "💊 Farmacia • Salud y Cuidado", bannerUrl: _bZ + "banners/farmacias.jpg", promoUrl: _bZ + "Promos/farmacia_promo.jpeg" },
+      { id: "18", rubro: "🛠️ Ferretería • Herramientas", bannerUrl: _bZ + "banners/ferreterias.jpeg", promoUrl: _bZ + "Promos/ferreteria_promo.jpeg" },
+      { id: "19", rubro: "🔧 Repuestos • Automotriz", bannerUrl: _bZ + "banners/repuestos.jpeg", promoUrl: _bZ + "Promos/repuestos_promo.png" },
+      { id: "20", rubro: "💻 Computación • Laptops y PC", bannerUrl: _bZ + "banners/computacion.jpg", promoUrl: _bZ + "Promos/laptop_promo.jpeg" },
+      { id: "21", rubro: "📱 Tecnología • Accesorios", bannerUrl: _bZ + "banners/tecnologia.jpg", promoUrl: _bZ + "Promos/accesorios_promo.jpeg" },
+      { id: "22", rubro: "🏠 Inmobiliaria • Casas y Alquiler", bannerUrl: _bZ + "banners/inmobiliaria.jpg", promoUrl: _bZ + "Promos/inmobiliaria_promo.jpg" }
+    ];
+
 
     window.loadTemplatesFromMaster = async function() {
       try {
