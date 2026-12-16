@@ -113,7 +113,8 @@
           <h1 id="header-business-name" class="text-xl sm:text-3xl font-extrabold tracking-tight truncate">Cargando tienda...</h1>
           <p class="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5 mt-0.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Pedidos en línea directo por WhatsApp
+                      <span id="header-subtitle">Pedidos en línea directo por WhatsApp</span>
+
           </p>
         </div>
       </div>
@@ -1116,6 +1117,15 @@ async function apiPost(payload) {
         bizTypeEl.classList.add("hidden");
       }
       const preset = getRubroPreset(cfg.Tipo_Negocio);
+            const subEl = document.getElementById("header-subtitle");
+      if (subEl) {
+        const tLow = String(cfg.Tipo_Negocio || "").toLowerCase();
+        if (tLow.includes("inmobiliaria")) subEl.textContent = "Citas y Visitas en línea por WhatsApp";
+        else if (tLow.includes("barber") || tLow.includes("peluquer")) subEl.textContent = "Citas y Reservas en línea por WhatsApp";
+        else if (tLow.includes("comida") || tLow.includes("restaurant") || tLow.includes("pizzer") || tLow.includes("areper") || tLow.includes("china")) subEl.textContent = "Pedidos y Delivery por WhatsApp";
+        else subEl.textContent = "Pedidos en línea directo por WhatsApp";
+      }
+
       const searchEl = document.getElementById("search-input");
       if (searchEl) searchEl.placeholder = preset.searchPh;
       const bDel = document.getElementById("btn-mode-delivery");
@@ -1242,14 +1252,38 @@ async function apiPost(payload) {
       applyFilters();
     }
 
+        function getPresetCategories(tipo) {
+      const t = String(tipo || "").toLowerCase();
+      if (t.includes("inmobiliaria")) return ["Casas", "Apartamentos", "Locales", "Terrenos", "Alquiler"];
+      if (t.includes("barber")) return ["Cortes", "Barba", "Cejas", "Combos", "Productos"];
+      if (t.includes("peluquer") || t.includes("estet")) return ["Corte y Secado", "Tintes", "Manicure", "Tratamientos"];
+      if (t.includes("farmacia")) return ["Medicinas", "Cuidado Personal", "Bebés", "Vitaminas", "Primeros Auxilios"];
+      if (t.includes("ferreter")) return ["Herramientas", "Electricidad", "Plomería", "Pinturas", "Tornillería"];
+      if (t.includes("repuesto")) return ["Motor", "Frenos", "Suspensión", "Aceites", "Accesorios"];
+      if (t.includes("computac")) return ["Laptops", "PC Escritorio", "Componentes", "Periféricos", "Servicio Técnico"];
+      if (t.includes("tecnolog")) return ["Celulares", "Audífonos", "Cargadores", "Smartwatch", "Accesorios"];
+      if (t.includes("fruter")) return ["Frutas", "Verduras", "Hortalizas", "Aliños", "Combos"];
+      if (t.includes("carnicer")) return ["Res", "Pollo", "Cerdo", "Parrilla", "Embutidos"];
+      if (t.includes("charcuter")) return ["Quesos", "Jamones", "Embutidos", "Lácteos", "Pasapalos"];
+      if (t.includes("panader")) return ["Panadería", "Pastelería", "Tortas", "Cafetería", "Desayunos"];
+      if (t.includes("comida") || t.includes("burger")) return ["Hamburguesas", "Perros", "Pepitos", "Combos", "Bebidas"];
+      if (t.includes("areper")) return ["Arepas", "Empanadas", "Desayunos", "Jugos Naturales", "Cafés"];
+      if (t.includes("pizzer")) return ["Pizzas", "Pastas", "Calzones", "Entradas", "Bebidas"];
+      if (t.includes("china")) return ["Arroz Chino", "Lumpias", "Chop Suey", "Combos", "Bebidas"];
+      if (t.includes("restaurant")) return ["Almuerzos", "Carnes", "Sopas", "Postres", "Bebidas"];
+      if (t.includes("helader")) return ["Barquillas", "Tinitas", "Malteadas", "Postres", "Toppings"];
+      if (t.includes("licorer") || t.includes("bodeg")) return ["Licores", "Cervezas", "Vinos", "Snacks", "Refrescos"];
+      if (t.includes("minimercado") || t.includes("bodega")) return ["Víveres", "Lácteos", "Limpieza", "Bebidas", "Snacks"];
+      return [];
+    }
+
     function renderCategoryFilters() {
       const pills = document.getElementById("filter-category-pills");
-      const scopedProducts = activeBusinessType === "Todos"
-        ? storeState.productos
-        : storeState.productos.filter(p => String(p.Tipo_Negocio || "").trim() === activeBusinessType);
-
-      const categories = [...new Set(scopedProducts.map(p => String(p.Categoria || "").trim()).filter(Boolean))];
-      const allCats = ["Todas", ...categories];
+      const cfg = storeState.configuracion || {};
+      const presetCats = getPresetCategories(cfg.Tipo_Negocio);
+      const productCats = storeState.productos.map(p => String(p.Categoria || "").trim()).filter(Boolean);
+      const mergedCats = [...new Set([...presetCats, ...productCats])];
+      const allCats = ["Todas", ...mergedCats];
       if (!allCats.includes(activeCategory)) activeCategory = "Todas";
 
       pills.innerHTML = allCats.map(c => {
@@ -1257,6 +1291,7 @@ async function apiPost(payload) {
         return `<button onclick="selectCategory('${escapeHtml(c)}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? "bg-emerald-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}">${escapeHtml(c)}</button>`;
       }).join("");
     }
+
 
     function selectCategory(cat) {
       activeCategory = cat;
