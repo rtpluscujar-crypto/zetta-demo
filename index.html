@@ -440,7 +440,8 @@
                     <option value="Inmobiliaria">🏠 Inmobiliaria • Casas y Alquiler</option>
           
        </select>
-                                    <button type="button" onclick="(function(){ var sel = document.getElementById('cfg-tipo'); var p = getRubroPreset(sel ? sel.value : ''); var base = window.location.origin + '/'; var inputs = Array.from(document.querySelectorAll('input[type=text], input:not([type])')).filter(function(el){ return (el.placeholder || '').toLowerCase().indexOf('url') !== -1; }); var bIn = inputs[1]; var pIn = inputs[2]; if(bIn && p.bannerImg){ bIn.value = base + p.bannerImg; bIn.dispatchEvent(new Event('input', {bubbles:true})); } if(pIn && p.promoImg){ pIn.value = base + p.promoImg; pIn.dispatchEvent(new Event('input', {bubbles:true})); } var bPrev = document.getElementById('cfg-banner-preview'); if(bPrev && p.bannerImg){ bPrev.src = base + p.bannerImg; bPrev.classList.remove('hidden'); } var pPrev = document.getElementById('cfg-promo-preview'); if(pPrev && p.promoImg){ pPrev.src = base + p.promoImg; pPrev.classList.remove('hidden'); } if(typeof applyStoreTheme==='function') applyStoreTheme(p.main); if(typeof showToast==='function') showToast('Plantilla cargada: ' + (sel ? sel.value : ''), 'success'); })()" class="mt-2 w-full py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 active:scale-95 transition">✨ Cargar banner y promo de esta plantilla</button>
+                                                      <button type="button" onclick="cargarPlantillaAhora()" class="mt-2 w-full py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 active:scale-95 transition">✨ Cargar banner y promo de esta plantilla</button>
+
 
 
                 </div>
@@ -2168,6 +2169,30 @@ if (typeof fetchBCVRate === "function") fetchBCVRate();
     } else {
       initZettaApp();
     }
+    window.cargarPlantillaAhora = function() {
+      var sel = document.getElementById("cfg-tipo");
+      var p = getRubroPreset(sel ? sel.value : "");
+      var base = "https://zettaapps.online";
+      var allInputs = Array.from(document.querySelectorAll("input"));
+      var bannerInput = allInputs.find(function(i) { return (i.value || "").indexOf("/banners/") !== -1 || (i.id || "").indexOf("banner") !== -1; });
+      var promoInput = allInputs.find(function(i) { return (i.placeholder || "").indexOf("Base64") !== -1 || (i.id || "").indexOf("promo") !== -1; });
+
+      if (bannerInput && p.bannerImg) {
+        bannerInput.value = base + p.bannerImg;
+        bannerInput.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      if (promoInput && p.promoImg) {
+        promoInput.value = base + p.promoImg;
+        promoInput.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      var bPrev = document.getElementById("cfg-banner-preview");
+      if (bPrev && p.bannerImg) { bPrev.src = base + p.bannerImg; bPrev.classList.remove("hidden"); }
+      var pPrev = document.getElementById("cfg-promo-preview");
+      if (pPrev && p.promoImg) { pPrev.src = base + p.promoImg; pPrev.classList.remove("hidden"); }
+
+      if (typeof applyStoreTheme === "function") applyStoreTheme(p.main);
+      if (typeof showToast === "function") showToast("Plantilla cargada: " + (sel ? sel.value : ""), "success");
+    };
 
 
   </script>
