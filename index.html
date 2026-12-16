@@ -2126,27 +2126,26 @@ async function apiPost(payload) {
         const adminBtn = document.getElementById("btn-admin-header");
         if (adminBtn) { adminBtn.classList.remove("hidden"); adminBtn.classList.add("inline-flex"); }
       }
-      const tipoSelectEl = document.getElementById("cfg-tipo");
-      if (tipoSelectEl) {
-        tipoSelectEl.addEventListener("change", function() {
-          const preset = getRubroPreset(this.value);
-          const baseZetta = "https://" + "zettaapps.online/";
-          const bannerPrev = document.getElementById("cfg-banner-preview");
-          const promoPrev = document.getElementById("cfg-promo-preview");
-          const bannerInp = document.getElementById("cfg-banner-url") || bannerPrev?.closest(".bg-slate-50, .rounded-xl, .rounded-2xl, div")?.parentElement?.querySelector('input[type="text"], input:not([type])');
-          const promoInp = document.getElementById("cfg-promo-url") || promoPrev?.closest(".bg-slate-50, .rounded-xl, .rounded-2xl, div")?.parentElement?.querySelector('input[type="text"], input:not([type])');
+            document.addEventListener("change", function(e) {
+        if (!e.target || e.target.id !== "cfg-tipo") return;
+        const preset = getRubroPreset(e.target.value);
+        const baseZetta = "https://" + "zettaapps.online/";
+        const bannerInp = document.getElementById("cfg-banner-url");
+        const promoInp = document.getElementById("cfg-promo-url");
+        const bannerPrev = document.getElementById("cfg-banner-preview");
+        const promoPrev = document.getElementById("cfg-promo-preview");
 
-          if (bannerInp && preset.bannerImg) {
-            bannerInp.value = baseZetta + preset.bannerImg;
-            if (bannerPrev) { bannerPrev.src = bannerInp.value; bannerPrev.classList.remove("hidden"); }
-          }
-          if (promoInp && preset.promoImg) {
-            promoInp.value = baseZetta + preset.promoImg;
-            if (promoPrev) { promoPrev.src = promoInp.value; promoPrev.classList.remove("hidden"); }
-          }
-          applyStoreTheme(preset.main);
-        });
-      }
+        if (bannerInp && preset.bannerImg) {
+          bannerInp.value = baseZetta + preset.bannerImg;
+          if (bannerPrev) { bannerPrev.src = bannerInp.value; bannerPrev.classList.remove("hidden"); }
+        }
+        if (promoInp && preset.promoImg) {
+          promoInp.value = baseZetta + preset.promoImg;
+          if (promoPrev) { promoPrev.src = promoInp.value; promoPrev.classList.remove("hidden"); }
+        }
+        applyStoreTheme(preset.main);
+      });
+
 
 if (typeof fetchBCVRate === "function") fetchBCVRate();
       setTimeout(() => {
