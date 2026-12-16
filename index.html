@@ -113,8 +113,7 @@
           <h1 id="header-business-name" class="text-xl sm:text-3xl font-extrabold tracking-tight truncate">Cargando tienda...</h1>
           <p class="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5 mt-0.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                      <span id="header-subtitle">Pedidos en línea directo por WhatsApp</span>
-
+            Pedidos en línea directo por WhatsApp
           </p>
         </div>
       </div>
@@ -1267,7 +1266,17 @@ async function apiPost(payload) {
       if (t.includes("charcuter")) return ["Quesos", "Jamones", "Embutidos", "Lácteos", "Pasapalos"];
       if (t.includes("panader")) return ["Panadería", "Pastelería", "Tortas", "Cafetería", "Desayunos"];
       if (t.includes("comida") || t.includes("burger")) return ["Hamburguesas", "Perros", "Pepitos", "Combos", "Bebidas"];
-          function renderCategoryFilters() {
+      if (t.includes("areper")) return ["Arepas", "Empanadas", "Desayunos", "Jugos Naturales", "Cafés"];
+      if (t.includes("pizzer")) return ["Pizzas", "Pastas", "Calzones", "Entradas", "Bebidas"];
+      if (t.includes("china")) return ["Arroz Chino", "Lumpias", "Chop Suey", "Combos", "Bebidas"];
+      if (t.includes("restaurant")) return ["Almuerzos", "Carnes", "Sopas", "Postres", "Bebidas"];
+      if (t.includes("helader")) return ["Barquillas", "Tinitas", "Malteadas", "Postres", "Toppings"];
+      if (t.includes("licorer") || t.includes("bodeg")) return ["Licores", "Cervezas", "Vinos", "Snacks", "Refrescos"];
+      if (t.includes("minimercado") || t.includes("bodega")) return ["Víveres", "Lácteos", "Limpieza", "Bebidas", "Snacks"];
+      return [];
+    }
+
+        function renderCategoryFilters() {
       const pills = document.getElementById("filter-category-pills");
       const cfg = storeState.configuracion || {};
       const presetCats = getPresetCategories(cfg.Tipo_Negocio);
@@ -1282,7 +1291,6 @@ async function apiPost(payload) {
       }).join("");
     }
 
-      if (!allCats.includes(activeCategory)) activeCategory = "Todas";
 
       pills.innerHTML = allCats.map(c => {
         const active = c === activeCategory;
