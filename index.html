@@ -2209,19 +2209,35 @@ if (typeof fetchBCVRate === "function") fetchBCVRate();
       const bannerUrl = (row && row.bannerUrl) ? row.bannerUrl : (preset.bannerImg ? base + preset.bannerImg : "");
       const promoUrl = (row && row.promoUrl) ? row.promoUrl : (preset.promoImg ? base + preset.promoImg : "");
 
-      const bannerInput = document.getElementById("cfg-banner-url");
-      const promoInput = document.getElementById("cfg-promo-url");
+            const bannerPrev = document.getElementById("cfg-banner-preview");
+      const promoPrev = document.getElementById("cfg-promo-preview");
+      const bannerBox = bannerPrev ? bannerPrev.closest(".bg-slate-50, .rounded-xl, .rounded-2xl, div.p-3, div.border") : null;
+      const promoBox = promoPrev ? promoPrev.closest(".bg-slate-50, .rounded-xl, .rounded-2xl, div.p-3, div.border") : null;
+
+      const bannerInput = document.getElementById("cfg-banner-url") || (bannerBox ? bannerBox.querySelector('input[type="text"], input:not([type])') : null);
+      const promoInput = document.getElementById("cfg-promo-url") || (promoBox ? promoBox.querySelector('input[type="text"], input:not([type])') : null);
 
       if (bannerInput && bannerUrl) {
         bannerInput.value = bannerUrl;
-        if (typeof syncPreview === "function") syncPreview("cfg-banner-url", "cfg-banner-preview");
+        bannerInput.dispatchEvent(new Event("input", { bubbles: true }));
       }
+      if (bannerPrev && bannerUrl) {
+        bannerPrev.src = bannerUrl;
+        bannerPrev.classList.remove("hidden");
+      }
+
       if (promoInput && promoUrl) {
         promoInput.value = promoUrl;
-        if (typeof syncPreview === "function") syncPreview("cfg-promo-url", "cfg-promo-preview");
+        promoInput.dispatchEvent(new Event("input", { bubbles: true }));
       }
+      if (promoPrev && promoUrl) {
+        promoPrev.src = promoUrl;
+        promoPrev.classList.remove("hidden");
+      }
+
       if (typeof applyStoreTheme === "function") applyStoreTheme(preset.main);
-      if (typeof showToast === "function") showToast("Plantilla cargada: " + sel.value, "success");
+      if (typeof showToast === "function") showToast("Plantilla cargada (" + window.zettaPlantillasDB.length + "): " + sel.value, "success");
+
     };
 
     window.guardarNuevaPlantillaMaestra = async function() {
