@@ -1122,31 +1122,40 @@ async function apiPost(payload) {
             const subEl = document.getElementById("header-subtitle");
       if (subEl) {
         const tLow = String(cfg.Tipo_Negocio || "").toLowerCase();
-        if (tLow.includes("inmobiliaria")) subEl.textContent = "Citas y Visitas en línea por WhatsApp";
-        else if (tLow.includes("barber") || tLow.includes("peluquer")) subEl.textContent = "Citas y Reservas en línea por WhatsApp";
-        else if (tLow.includes("comida") || tLow.includes("restaurant") || tLow.includes("pizzer") || tLow.includes("areper") || tLow.includes("china")) subEl.textContent = "Pedidos y Delivery por WhatsApp";
+                const esVisita = tLow.includes("inmobiliaria") || tLow.includes("concesionario") || tLow.includes("vehicul");
+        const esCita = tLow.includes("barber") || tLow.includes("peluquer") || tLow.includes("spa") || tLow.includes("gimnasio") || tLow.includes("odontolog");
+        const esVehiculo = tLow.includes("concesionario") || tLow.includes("vehicul");
+
+        if (esVisita) subEl.textContent = "Citas y Visitas en línea por WhatsApp";
+        else if (esCita) subEl.textContent = "Citas y Reservas en línea por WhatsApp";
+        else if (tLow.includes("comida") || tLow.includes("restaurant") || tLow.includes("pizzer") || tLow.includes("areper") || tLow.includes("china") || tLow.includes("regalo")) subEl.textContent = "Pedidos y Delivery por WhatsApp";
         else subEl.textContent = "Pedidos en línea directo por WhatsApp";
-              const promoBtnTxt = document.getElementById("promo-btn-text");
+
+        const promoBtnTxt = document.getElementById("promo-btn-text");
         if (promoBtnTxt) {
-          promoBtnTxt.textContent = (tLow.includes("inmobiliaria") || tLow.includes("barber") || tLow.includes("peluquer"))
-            ? "Agendar cita por WhatsApp"
-            : "Pedir Promo por WhatsApp";
+          promoBtnTxt.textContent = (esVisita || esCita) ? "Agendar cita por WhatsApp" : "Pedir Promo por WhatsApp";
         }
         const promoBadge = document.getElementById("promo-badge-text");
         if (promoBadge) {
           if (tLow.includes("inmobiliaria")) promoBadge.textContent = "🏠 Propiedad Destacada";
-          else if (tLow.includes("barber") || tLow.includes("peluquer")) promoBadge.textContent = "✂️ Servicio Destacado";
+          else if (esVehiculo) promoBadge.textContent = "🚗 Vehículo Destacado";
+          else if (esCita) promoBadge.textContent = "✨ Servicio Destacado";
           else promoBadge.textContent = "🔥 Promo del Día";
         }
-          const tabProdBtn = document.getElementById("tab-btn-products");
+
+        const tabProdBtn = document.getElementById("tab-btn-products");
         const addBtnSpan = document.getElementById("btn-new-item-label");
         const adminSearchInp = document.getElementById("admin-search-products");
         if (tLow.includes("inmobiliaria")) {
           if (tabProdBtn) tabProdBtn.textContent = "🏠 Inmuebles";
           if (addBtnSpan) addBtnSpan.textContent = "+ Nuevo Inmueble";
           if (adminSearchInp) adminSearchInp.placeholder = "Buscar inmueble...";
-        } else if (tLow.includes("barber") || tLow.includes("peluquer")) {
-          if (tabProdBtn) tabProdBtn.textContent = "✂️ Servicios";
+        } else if (esVehiculo) {
+          if (tabProdBtn) tabProdBtn.textContent = "🚗 Vehículos";
+          if (addBtnSpan) addBtnSpan.textContent = "+ Nuevo Vehículo";
+          if (adminSearchInp) adminSearchInp.placeholder = "Buscar vehículo...";
+        } else if (esCita) {
+          if (tabProdBtn) tabProdBtn.textContent = "✨ Servicios";
           if (addBtnSpan) addBtnSpan.textContent = "+ Nuevo Servicio";
           if (adminSearchInp) adminSearchInp.placeholder = "Buscar servicio...";
         } else {
@@ -1154,6 +1163,7 @@ async function apiPost(payload) {
           if (addBtnSpan) addBtnSpan.textContent = "+ Nuevo Producto";
           if (adminSearchInp) adminSearchInp.placeholder = "Buscar producto en inventario...";
         }
+      }
 
       }
 
@@ -1285,6 +1295,14 @@ async function apiPost(payload) {
 
         function getPresetCategories(tipo) {
       const t = String(tipo || "").toLowerCase();
+          if (t.includes("spa")) return ["Masajes", "Faciales", "Depilación", "Corporales", "Paquetes"];
+      if (t.includes("gimnasio")) return ["Mensualidades", "Entrenador", "Clases", "Suplementos", "Planes"];
+      if (t.includes("odontolog")) return ["Consultas", "Limpieza", "Ortodoncia", "Blanqueamiento", "Emergencias"];
+      if (t.includes("regalo") || t.includes("detalle") || t.includes("flor")) return ["Arreglos con Globos", "Cajas Sorpresa", "Flores", "Peluches", "Desayunos"];
+      if (t.includes("concesionario") || t.includes("vehicul")) return ["Carros", "Camionetas", "Motos", "Financiamiento", "Usados"];
+      if (t.includes("perfum")) return ["Perfumes Dama", "Perfumes Caballero", "Splash", "Maquillaje", "Cremas"];
+      if (t.includes("limpieza")) return ["Detergentes", "Cloro y Desinfectantes", "Suavizantes", "Escobas y Mopas", "Combos Hogar"];
+  
       if (t.includes("inmobiliaria")) return ["Casas", "Apartamentos", "Locales", "Terrenos", "Alquiler"];
       if (t.includes("barber")) return ["Cortes", "Barba", "Cejas", "Combos", "Productos"];
       if (t.includes("peluquer") || t.includes("estet")) return ["Corte y Secado", "Tintes", "Manicure", "Tratamientos"];
@@ -1872,7 +1890,8 @@ async function apiPost(payload) {
       document.getElementById("prod-img-info").textContent = "Auto-compresión máx. 400px (<35 KB)";
       const cfgRubro = (storeState.configuracion || {}).Tipo_Negocio || "";
       const tRub = String(cfgRubro).toLowerCase();
-      const itemLabel = tRub.includes("inmobiliaria") ? "Inmueble" : ((tRub.includes("barber") || tRub.includes("peluquer")) ? "Servicio" : "Producto");
+            const itemLabel = tRub.includes("inmobiliaria") ? "Inmueble" : (tRub.includes("concesionario") || tRub.includes("vehicul") ? "Vehículo" : ((tRub.includes("barber") || tRub.includes("peluquer") || tRub.includes("spa") || tRub.includes("gimnasio") || tRub.includes("odontolog")) ? "Servicio" : "Producto"));
+
 
       const catSel = document.getElementById("prod-categoria");
       if (catSel) {
@@ -2295,7 +2314,15 @@ if (typeof fetchBCVRate === "function") fetchBCVRate();
       { id: "19", rubro: "🔧 Repuestos • Automotriz", bannerUrl: _bZ + "banners/repuestos.jpeg", promoUrl: _bZ + "Promos/repuestos_promo.png" },
       { id: "20", rubro: "💻 Computación • Laptops y PC", bannerUrl: _bZ + "banners/computacion.jpg", promoUrl: _bZ + "Promos/laptop_promo.jpeg" },
       { id: "21", rubro: "📱 Tecnología • Accesorios", bannerUrl: _bZ + "banners/tecnologia.jpg", promoUrl: _bZ + "Promos/accesorios_promo.jpeg" },
-      { id: "22", rubro: "🏠 Inmobiliaria • Casas y Alquiler", bannerUrl: _bZ + "banners/inmobiliaria.jpg", promoUrl: _bZ + "Promos/inmobiliaria_promo.jpg" }
+      { id: "22", rubro: "🏠 Inmobiliaria • Casas y Alquiler", bannerUrl: _bZ + "banners/inmobiliaria.jpg", promoUrl: _bZ + "Promos/inmobiliaria_promo.jpg" },
+         { id: "23", rubro: "💆‍♀️ Spa y Estética • Relajación", bannerUrl: _bZ + "banners/spa.jpg", promoUrl: _bZ + "Promos/spa_promo.jpeg" },
+      { id: "24", rubro: "🏋️ Gimnasio • Fitness y Planes", bannerUrl: _bZ + "banners/gimnasio.jpg", promoUrl: _bZ + "Promos/gimnasios_promo.jpeg" },
+      { id: "25", rubro: "🦷 Consultorio Odontológico • Salud Dental", bannerUrl: _bZ + "banners/odontologico.jpg", promoUrl: _bZ + "Promos/odontologia_promo.jpeg" },
+      { id: "26", rubro: "🎁 Detalles y Regalos • Globos y Flores", bannerUrl: _bZ + "banners/regalos.jpg", promoUrl: _bZ + "Promos/regalos_promo.jpeg" },
+      { id: "27", rubro: "🚗 Concesionario • Autos y Motos", bannerUrl: _bZ + "banners/vehiculos.jpg", promoUrl: _bZ + "Promos/vehiculos_promo.webp" },
+      { id: "28", rubro: "🌸 Perfumería • Fragancias y Cosméticos", bannerUrl: _bZ + "banners/perfumes.jpg", promoUrl: _bZ + "Promos/perfumes_promo.jpeg" },
+      { id: "29", rubro: "🧴 Productos de Limpieza • Hogar e Industrial", bannerUrl: _bZ + "banners/limpieza.jpeg", promoUrl: _bZ + "Promos/limpieza_promo.jpeg" }
+   
     ];
 
 
