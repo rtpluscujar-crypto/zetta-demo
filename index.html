@@ -1915,12 +1915,13 @@ async function apiPost(payload) {
         tipoInp.value = cfgRubro || "General";
       }
 
-      const modalForm = document.getElementById("product-form-modal");
+            const modalForm = document.getElementById("product-form-modal");
       if (modalForm) {
         modalForm.querySelectorAll("label, button[type='submit']").forEach(el => {
-          if (el.textContent.includes("Producto")) el.textContent = el.textContent.replace("Producto", itemLabel);
+          el.textContent = el.textContent.replace(/Producto|Servicio|Inmueble|Vehículo/g, itemLabel);
         });
       }
+
 
       if (productId) {
         const p = storeState.productos.find(item => String(item.ID) === String(productId));
