@@ -1852,7 +1852,25 @@ async function apiPost(payload) {
                 <span class="text-[10px] font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 truncate max-w-[110px]">${escapeHtml(p.ID)}</span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${avail ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${avail ? "SI" : "NO"}</span>
               </div>
-           const cfgRubro = (storeState.configuracion || {}).Tipo_Negocio || "";
+           
+              <h4 class="font-bold text-slate-900 text-sm truncate mt-0.5">${escapeHtml(p.Nombre)}</h4>
+              <div class="text-xs text-slate-500 truncate">${escapeHtml(p.Categoria || "Sin categoría")} • <strong class="text-slate-900">${formatUSD(p.Precio_USD)}</strong></div>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="openProductForm('${escapeHtml(p.ID)}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Editar</button>
+              <button onclick="askDeleteProduct('${escapeHtml(p.ID)}', '${escapeHtml(p.Nombre)}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openProductForm(productId = null) {
+      const modeInput = document.getElementById("prod-mode");
+      const title = document.getElementById("product-form-title");
+      const idInput = document.getElementById("prod-id");
+      document.getElementById("prod-img-info").textContent = "Auto-compresión máx. 400px (<35 KB)";
+      const cfgRubro = (storeState.configuracion || {}).Tipo_Negocio || "";
       const tRub = String(cfgRubro).toLowerCase();
       const itemLabel = tRub.includes("inmobiliaria") ? "Inmueble" : ((tRub.includes("barber") || tRub.includes("peluquer")) ? "Servicio" : "Producto");
 
@@ -1877,24 +1895,6 @@ async function apiPost(payload) {
           if (el.textContent.includes("Producto")) el.textContent = el.textContent.replace("Producto", itemLabel);
         });
       }
-         
-              <h4 class="font-bold text-slate-900 text-sm truncate mt-0.5">${escapeHtml(p.Nombre)}</h4>
-              <div class="text-xs text-slate-500 truncate">${escapeHtml(p.Categoria || "Sin categoría")} • <strong class="text-slate-900">${formatUSD(p.Precio_USD)}</strong></div>
-            </div>
-            <div class="flex flex-col gap-1.5 shrink-0">
-              <button onclick="openProductForm('${escapeHtml(p.ID)}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Editar</button>
-              <button onclick="askDeleteProduct('${escapeHtml(p.ID)}', '${escapeHtml(p.Nombre)}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Eliminar</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openProductForm(productId = null) {
-      const modeInput = document.getElementById("prod-mode");
-      const title = document.getElementById("product-form-title");
-      const idInput = document.getElementById("prod-id");
-      document.getElementById("prod-img-info").textContent = "Auto-compresión máx. 400px (<35 KB)";
 
       if (productId) {
         const p = storeState.productos.find(item => String(item.ID) === String(productId));
