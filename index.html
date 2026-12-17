@@ -134,14 +134,16 @@
 
           <div class="flex-1 text-center sm:text-left min-w-0">
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
-              🔥 Promo del Día
+                                  <span id="promo-badge-text">🔥 Promo del Día</span>
+
             </span>
             <h2 id="promo-title" class="text-lg sm:text-2xl font-extrabold mt-1.5 leading-tight"></h2>
             <div class="mt-2 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
               <div class="text-2xl sm:text-3xl font-black text-amber-300" id="promo-price"></div>
               <button onclick="orderPromoWhatsApp()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-green-500 hover:bg-green-400 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-green-950/30 transition cursor-pointer">
                 <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.219-1.625-1.219-3.094s.766-2.188 1.047-2.484c.266-.297.594-.375.797-.375.203 0 .391.016.563.016.188 0 .422-.063.656.516.25.594.844 2.063.922 2.219.078.156.125.344.016.547-.094.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.797-.922 1.016-1.234.219-.313.422-.266.719-.156.297.109 1.875.891 2.203 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/></svg>
-                Pedir Promo por WhatsApp
+                                    <span id="promo-btn-text">Pedir Promo por WhatsApp</span>
+
               </button>
             </div>
           </div>
@@ -1122,6 +1124,19 @@ async function apiPost(payload) {
         else if (tLow.includes("barber") || tLow.includes("peluquer")) subEl.textContent = "Citas y Reservas en línea por WhatsApp";
         else if (tLow.includes("comida") || tLow.includes("restaurant") || tLow.includes("pizzer") || tLow.includes("areper") || tLow.includes("china")) subEl.textContent = "Pedidos y Delivery por WhatsApp";
         else subEl.textContent = "Pedidos en línea directo por WhatsApp";
+              const promoBtnTxt = document.getElementById("promo-btn-text");
+        if (promoBtnTxt) {
+          promoBtnTxt.textContent = (tLow.includes("inmobiliaria") || tLow.includes("barber") || tLow.includes("peluquer"))
+            ? "Agendar cita por WhatsApp"
+            : "Pedir Promo por WhatsApp";
+        }
+        const promoBadge = document.getElementById("promo-badge-text");
+        if (promoBadge) {
+          if (tLow.includes("inmobiliaria")) promoBadge.textContent = "🏠 Propiedad Destacada";
+          else if (tLow.includes("barber") || tLow.includes("peluquer")) promoBadge.textContent = "✂️ Servicio Destacado";
+          else promoBadge.textContent = "🔥 Promo del Día";
+        }
+  
       }
 
       const searchEl = document.getElementById("search-input");
