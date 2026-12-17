@@ -981,6 +981,8 @@
      document.getElementById("loading-skeleton").classList.add("hidden");
    }
 
+        if (DEMO_PROMOTOR && window._zettaDemoLoaded) return;
+        window._zettaDemoLoaded = true;
 
           try {
                 const SHEET_ID = activeTiendaId;
@@ -1034,12 +1036,39 @@ updateAdminQRCard();
       }
     }
 
-async function apiPost(payload) {
-  const sheetId = new URLSearchParams(window.location.search).get("tienda") || "";
-  const fullPayload = Object.assign({}, payload, { sheetId: sheetId });
-  const body = new URLSearchParams({ payload: JSON.stringify(fullPayload) });
-  await fetch(API_URL, { method: "POST", mode: "no-cors", body });
-}
+    const DEMO_PROMOTOR = new URLSearchParams(window.location.search).get("demo");
+    if (DEMO_PROMOTOR) {
+      window.addEventListener("DOMContentLoaded", () => {
+        const bar = document.createElement("div");
+        bar.className = "bg-amber-500 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 flex items-center justify-between sticky top-0 z-50 shadow";
+        bar.innerHTML = `<span>🧪 MODO DEMO EN VIVO (${escapeHtml(DEMO_PROMOTOR.toUpperCase())}) • Vista aislada</span><button onclick="location.reload()" class="bg-slate-900 text-white px-2 py-0.5 rounded text-[10px] font-bold">🔄 Reiniciar</button>`;
+        document.body.prepend(bar);
+      });
+    }
+
+    async function apiPost(payload) {
+      if (DEMO_PROMOTOR) {
+        if (payload.action === "saveConfig") {
+          storeState.configuracion = Object.assign({}, storeState.configuracion, payload);
+        } else if (payload.action === "addProduct") {
+          const newProd = Object.assign({}, payload, { ID: payload.ID || ("DEMO-" + Date.now().toString().slice(-4)) });
+          storeState.productos.unshift(newProd);
+        } else if (payload.action === "updateProduct") {
+          const idx = storeState.productos.findIndex(p => String(p.ID) === String(payload.ID));
+          if (idx >= 0) storeState.productos[idx] = Object.assign({}, storeState.productos[idx], payload);
+        } else if (payload.action === "deleteProduct") {
+          storeState.productos = storeState.productos.filter(p => String(p.ID) !== String(payload.ID));
+        }
+        if (typeof renderAll === "function") renderAll();
+        if (typeof renderAdminProducts === "function") renderAdminProducts();
+        return;
+      }
+      const sheetId = new URLSearchParams(window.location.search).get("tienda") || "";
+      const fullPayload = Object.assign({}, payload, { sheetId: sheetId });
+      const body = new URLSearchParams({ payload: JSON.stringify(fullPayload) });
+      await fetch(API_URL, { method: "POST", mode: "no-cors", body });
+    }
+
 
             function getRubroPreset(tipo) {
       const t = String(tipo || "").toLowerCase();
