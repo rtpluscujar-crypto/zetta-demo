@@ -631,7 +631,7 @@
       <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Precio USD *</label>
-                <input id="prod-precio" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-slate-900" />
+                <input id="prod-precio" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focu des:border-slate-900" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Disponible *</label>
@@ -661,7 +661,8 @@
                 <option value="Otros">Otros</option>
               </select>
             </div>
-          <div>
+                      <div style="display:none">
+
             <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Negocio</label>
             <select id="prod-tipo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none focus:border-slate-900">
               <option value="Bodegon">Bodegón</option>
@@ -1851,6 +1852,32 @@ async function apiPost(payload) {
                 <span class="text-[10px] font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 truncate max-w-[110px]">${escapeHtml(p.ID)}</span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${avail ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${avail ? "SI" : "NO"}</span>
               </div>
+           const cfgRubro = (storeState.configuracion || {}).Tipo_Negocio || "";
+      const tRub = String(cfgRubro).toLowerCase();
+      const itemLabel = tRub.includes("inmobiliaria") ? "Inmueble" : ((tRub.includes("barber") || tRub.includes("peluquer")) ? "Servicio" : "Producto");
+
+      const catSel = document.getElementById("prod-categoria");
+      if (catSel) {
+        const presetCats = typeof getPresetCategories === "function" ? getPresetCategories(cfgRubro) : [];
+        const customCats = (typeof window.zettaCustomCats !== "undefined") ? window.zettaCustomCats : [];
+        const baseList = presetCats.length > 0 ? [...new Set([...presetCats, ...customCats])] : [...new Set((storeState.productos || []).map(x => String(x.Categoria || "").trim()).filter(Boolean))];
+        if (!baseList.includes("Otros")) baseList.push("Otros");
+        catSel.innerHTML = baseList.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      }
+
+      const tipoInp = document.getElementById("prod-tipo");
+      if (tipoInp) {
+        tipoInp.innerHTML = `<option value="${escapeHtml(cfgRubro || "General")}">${escapeHtml(cfgRubro || "General")}</option>`;
+        tipoInp.value = cfgRubro || "General";
+      }
+
+      const modalForm = document.getElementById("product-form-modal");
+      if (modalForm) {
+        modalForm.querySelectorAll("label, button[type='submit']").forEach(el => {
+          if (el.textContent.includes("Producto")) el.textContent = el.textContent.replace("Producto", itemLabel);
+        });
+      }
+         
               <h4 class="font-bold text-slate-900 text-sm truncate mt-0.5">${escapeHtml(p.Nombre)}</h4>
               <div class="text-xs text-slate-500 truncate">${escapeHtml(p.Categoria || "Sin categoría")} • <strong class="text-slate-900">${formatUSD(p.Precio_USD)}</strong></div>
             </div>
