@@ -392,7 +392,8 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <input id="admin-search-products" type="search" oninput="renderAdminProducts()" placeholder="Buscar producto en inventario..." class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm outline-none focus:border-slate-900" />
           <button onclick="openProductForm()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 shrink-0">
-            <span>+ Nuevo Producto</span>
+                              <span id="btn-new-item-label">+ Nuevo Producto</span>
+
           </button>
         </div>
 
@@ -1136,7 +1137,23 @@ async function apiPost(payload) {
           else if (tLow.includes("barber") || tLow.includes("peluquer")) promoBadge.textContent = "✂️ Servicio Destacado";
           else promoBadge.textContent = "🔥 Promo del Día";
         }
-  
+          const tabProdBtn = document.getElementById("tab-btn-products");
+        const addBtnSpan = document.getElementById("btn-new-item-label");
+        const adminSearchInp = document.getElementById("admin-search-products");
+        if (tLow.includes("inmobiliaria")) {
+          if (tabProdBtn) tabProdBtn.textContent = "🏠 Inmuebles";
+          if (addBtnSpan) addBtnSpan.textContent = "+ Nuevo Inmueble";
+          if (adminSearchInp) adminSearchInp.placeholder = "Buscar inmueble...";
+        } else if (tLow.includes("barber") || tLow.includes("peluquer")) {
+          if (tabProdBtn) tabProdBtn.textContent = "✂️ Servicios";
+          if (addBtnSpan) addBtnSpan.textContent = "+ Nuevo Servicio";
+          if (adminSearchInp) adminSearchInp.placeholder = "Buscar servicio...";
+        } else {
+          if (tabProdBtn) tabProdBtn.textContent = "📦 Productos";
+          if (addBtnSpan) addBtnSpan.textContent = "+ Nuevo Producto";
+          if (adminSearchInp) adminSearchInp.placeholder = "Buscar producto en inventario...";
+        }
+
       }
 
       const searchEl = document.getElementById("search-input");
@@ -1856,7 +1873,10 @@ async function apiPost(payload) {
         const p = storeState.productos.find(item => String(item.ID) === String(productId));
         if (!p) return;
         modeInput.value = "update";
-        title.textContent = "Editar Producto";
+                const tRub = String((storeState.configuracion || {}).Tipo_Negocio || "").toLowerCase();
+        const itemLabel = tRub.includes("inmobiliaria") ? "Inmueble" : ((tRub.includes("barber") || tRub.includes("peluquer")) ? "Servicio" : "Producto");
+        title.textContent = "Editar " + itemLabel;
+
         idInput.value = p.ID || "";
         idInput.readOnly = true;
         idInput.classList.add("bg-slate-100");
