@@ -2178,6 +2178,7 @@ updateAdminQRCard();
       const cfg = storeState.configuracion || {};
       document.getElementById("cfg-nombre").value = cfg.Nombre_Negocio || "";
             
+  document.getElementById("cfg-whatsapp").value = cfg.WhatsApp_Pedidos || cfg.Telefono_WhatsApp || cfg.WhatsApp || cfg.Telefono || "";
 
       document.getElementById("cfg-logo-url").value = cfg.Logo_URL || "";
       document.getElementById("cfg-logo-preview").src = cfg.Logo_URL || FALLBACK_IMG;
@@ -2214,7 +2215,10 @@ updateAdminQRCard();
       const payload = {
         action: "updateConfig",
         Nombre_Negocio: document.getElementById("cfg-nombre").value.trim(),
-        WhatsApp_Pedidos: document.getElementById("cfg-whatsapp").value.trim(),
+                  WhatsApp_Pedidos: document.getElementById("cfg-whatsapp").value.trim(),
+          Telefono_WhatsApp: document.getElementById("cfg-whatsapp").value.trim(),
+          WhatsApp: document.getElementById("cfg-whatsapp").value.trim(),
+
         Tipo_Negocio: document.getElementById("cfg-tipo").value.trim(),
                Pie_Ticket: (document.getElementById("cfg-pie-ticket")?.value || "").trim() || "¡Muchas gracias! Quedo atento.",
 
