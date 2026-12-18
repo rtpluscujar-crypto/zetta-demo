@@ -382,6 +382,8 @@
     <div class="bg-white border-b border-slate-200 px-4 flex gap-2 shrink-0">
       <button id="tab-btn-products" onclick="switchAdminTab('products')" class="px-4 py-3 text-sm font-bold border-b-2 border-slate-900 text-slate-900">📦 Productos</button>
       <button id="tab-btn-config" onclick="switchAdminTab('config')" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">⚙️ Configuración y Promo</button>
+         <button id="tab-btn-sales" onclick="switchAdminTab('sales'); renderSalesModule();" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">📊 Ventas y Caja</button>
+     
     </div>
 
     <!-- Contenido Admin -->
@@ -604,7 +606,79 @@
           </button>
         </form>
       </div>
-    </div>
+          <div id="admin-tab-sales" class="hidden space-y-5">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-base">📊 Reporte de Ventas</h3>
+              <p class="text-xs text-slate-500">Resumen por período e impresión térmica.</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="sales-period-day" type="button" onclick="setSalesPeriod('day')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow">Hoy</button>
+              <button id="sales-period-week" type="button" onclick="setSalesPeriod('week')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Semana</button>
+              <button id="sales-period-month" type="button" onclick="setSalesPeriod('month')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Mes</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+              <div class="text-[11px] font-bold text-slate-500">Tickets</div>
+              <div id="sales-kpi-count" class="text-lg font-black text-slate-900">0</div>
+            </div>
+            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-center">
+              <div class="text-[11px] font-bold text-emerald-700">Total USD</div>
+              <div id="sales-kpi-usd" class="text-lg font-black text-emerald-800">$0.00</div>
+            </div>
+            <div class="bg-blue-50 p-3 rounded-xl border border-blue-200 text-center">
+              <div class="text-[11px] font-bold text-blue-700">Moneda Local</div>
+              <div id="sales-kpi-local" class="text-sm font-black text-blue-800">Bs. 0,00</div>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-[11px] uppercase text-slate-600 font-extrabold">
+                  <th class="py-2 px-2">Producto / Servicio</th>
+                  <th class="py-2 px-2 text-center">Cant.</th>
+                  <th class="py-2 px-2 text-right">Venta USD</th>
+                </tr>
+              </thead>
+              <tbody id="sales-products-tbody"></tbody>
+            </table>
+          </div>
+          <button type="button" onclick="printSalesThermalReport()" class="w-full py-3 rounded-xl bg-slate-900 text-white font-extrabold text-xs shadow">🖨️ Imprimir Reporte de Ventas</button>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">💵 Cuadre de Caja Dual</h3>
+            <p class="text-xs text-slate-500">Ingresa lo contado en caja para comparar contra el sistema.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Contado en Dólares (USD)</label>
+              <input id="caja-real-usd" type="number" step="0.01" oninput="recalcCajaDiff()" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+            </div>
+            <div>
+              <label id="caja-local-label" class="block text-xs font-bold text-slate-700 mb-1">Bolívares (Bs)</label>
+              <input id="caja-real-local" type="number" step="0.01" oninput="recalcCajaDiff()" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+            </div>
+          </div>
+          <div id="caja-diff-result" class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700"></div>
+          <button type="button" onclick="printCajaCloseThermal()" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-extrabold text-xs shadow">🖨️ Imprimir Cuadre de Caja</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <h4 class="font-extrabold text-sm text-emerald-800">🏆 Top 5 Más Vendidos</h4>
+            <div id="stats-top-selling" class="space-y-2.5"></div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <h4 class="font-extrabold text-sm text-amber-800">📉 Top 5 Menos Vendidos</h4>
+            <div id="stats-low-selling" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
   </div>
 
   <!-- MODAL FORMULARIO PRODUCTO (CREAR / EDITAR) -->
@@ -1705,6 +1779,8 @@ updateAdminQRCard();
           <div style="margin-top:3px;">Powered by ZettaApps</div>
         </div>
       `;
+       registerCurrentCartSale("Nota Térmica");
+
       setTimeout(() => window.print(), 120);
     }
 
@@ -1860,23 +1936,21 @@ updateAdminQRCard();
     }
 
     function switchAdminTab(tab) {
-      const pTab = document.getElementById("admin-tab-products");
-      const cTab = document.getElementById("admin-tab-config");
-      const pBtn = document.getElementById("tab-btn-products");
-      const cBtn = document.getElementById("tab-btn-config");
-
-      if (tab === "products") {
-        pTab.classList.remove("hidden");
-        cTab.classList.add("hidden");
-        pBtn.className = "px-4 py-3 text-sm font-bold border-b-2 border-slate-900 text-slate-900";
-        cBtn.className = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
-      } else {
-        pTab.classList.add("hidden");
-        cTab.classList.remove("hidden");
-        cBtn.className = "px-4 py-3 text-sm font-bold border-b-2 border-slate-900 text-slate-900";
-        pBtn.className = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
-      }
+      const tabs = {
+        products: { el: document.getElementById("admin-tab-products"), btn: document.getElementById("tab-btn-products") },
+        config: { el: document.getElementById("admin-tab-config"), btn: document.getElementById("tab-btn-config") },
+        sales: { el: document.getElementById("admin-tab-sales"), btn: document.getElementById("tab-btn-sales") }
+      };
+      const activeCls = "px-4 py-3 text-sm font-bold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap";
+      const idleCls = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap";
+      Object.keys(tabs).forEach(k => {
+        const isTarget = k === tab;
+        if (tabs[k].el) tabs[k].el.classList.toggle("hidden", !isTarget);
+        if (tabs[k].btn) tabs[k].btn.className = isTarget ? activeCls : idleCls;
+      });
     }
+
+
 
     // =========================================================================
     // ADMIN: GESTIÓN DE PRODUCTOS (CRUD)
@@ -2453,6 +2527,177 @@ if (typeof fetchBCVRate === "function") fetchBCVRate();
     window.loadTemplatesFromMaster();
 
 
+    // ==========================================
+    // MÓDULO DE VENTAS, CUADRE DE CAJA Y ESTADÍSTICAS
+    // ==========================================
+    let activeSalesPeriod = "day";
+
+    function registerCurrentCartSale(sourceLabel) {
+      if (!cart || cart.length === 0) return;
+      const cfg = storeState.configuracion || {};
+      const name = (document.getElementById("cust-name")?.value || "Cliente Mostrador").trim();
+      const payment = (document.getElementById("cust-payment")?.value || "Por definir").trim();
+      const copOn = String(cfg.Activacion_COP || cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
+      const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
+      const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
+
+      let totalUsd = 0;
+      const itemsClean = cart.map(it => {
+        const u = parsePrice(it.Precio_USD);
+        totalUsd += u * it.qty;
+        return { id: it.ID, nombre: it.Nombre, qty: it.qty, unit: u, sub: u * it.qty };
+      });
+
+      const monedaLocal = (copOn && tasaCop > 0) ? "COP" : "Bs";
+      const tasaLocal = (copOn && tasaCop > 0) ? tasaCop : tasaVen;
+      const totalLocal = (copOn && tasaCop > 0) ? Math.round(totalUsd * tasaCop) : Number((totalUsd * tasaVen).toFixed(2));
+      const now = new Date();
+      const fechaIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const horaStr = now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
+
+      const saleObj = {
+        ID_Venta: "V-" + Date.now().toString().slice(-6),
+        Fecha: fechaIso, Hora: horaStr, Cliente: name,
+        Items_JSON: JSON.stringify(itemsClean),
+        Total_USD: Number(totalUsd.toFixed(2)),
+        Tasa_Local: tasaLocal, Total_Local: totalLocal,
+        Moneda_Local: monedaLocal,
+        Metodo_Pago: payment + (sourceLabel ? ` (${sourceLabel})` : "")
+      };
+
+      if (!Array.isArray(storeState.ventas)) storeState.ventas = [];
+      storeState.ventas.unshift(saleObj);
+      apiPost(Object.assign({ action: "saveSale" }, saleObj)).catch(() => {});
+      if (!document.getElementById("admin-tab-sales")?.classList.contains("hidden")) renderSalesModule();
+    }
+
+    function setSalesPeriod(period) {
+      activeSalesPeriod = period;
+      ["day", "week", "month"].forEach(p => {
+        const b = document.getElementById("sales-period-" + p);
+        if (b) b.className = p === period
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600";
+      });
+      renderSalesModule();
+    }
+    function getFilteredSales() {
+      const list = Array.isArray(storeState.ventas) ? storeState.ventas : [];
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      return list.filter(v => {
+        const f = String(v.Fecha || "").slice(0, 10);
+        if (!f) return false;
+        if (activeSalesPeriod === "day") return f === todayStr;
+        const dSale = new Date(f + "T12:00:00");
+        if (isNaN(dSale.getTime())) return f === todayStr;
+        const diffDays = Math.floor((now - dSale) / 86400000);
+        if (activeSalesPeriod === "week") return diffDays >= 0 && diffDays <= 7;
+        if (activeSalesPeriod === "month") return f.slice(0, 7) === todayStr.slice(0, 7);
+        return true;
+      });
+    }
+
+    function renderSalesModule() {
+      const cfg = storeState.configuracion || {};
+      const copOn = String(cfg.Activacion_COP || cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
+      const localLabel = copOn ? "COP" : "Bs";
+      const lblLoc = document.getElementById("caja-local-label");
+      if (lblLoc) lblLoc.textContent = copOn ? "Pesos Colombianos (COP)" : "Bolívares (Bs)";
+
+      const sales = getFilteredSales();
+      let sumUsd = 0, sumLocal = 0;
+      const prodMap = {};
+      sales.forEach(s => {
+        sumUsd += Number(s.Total_USD || 0);
+        sumLocal += Number(s.Total_Local || 0);
+        let items = [];
+        try { items = typeof s.Items_JSON === "string" ? JSON.parse(s.Items_JSON) : (s.Items_JSON || []); } catch (e) {}
+        items.forEach(it => {
+          const key = String(it.nombre || "Ítem").trim();
+          if (!prodMap[key]) prodMap[key] = { nombre: key, qty: 0, totalUsd: 0 };
+          prodMap[key].qty += Number(it.qty || 1);
+          prodMap[key].totalUsd += Number(it.sub || 0);
+        });
+      });
+
+      const elCount = document.getElementById("sales-kpi-count");
+      const elUsd = document.getElementById("sales-kpi-usd");
+      const elLoc = document.getElementById("sales-kpi-local");
+      if (elCount) elCount.textContent = sales.length;
+      if (elUsd) elUsd.textContent = formatUSD(sumUsd);
+      if (elLoc) elLoc.textContent = copOn
+        ? `$${Math.round(sumLocal).toLocaleString("es-CO")} COP`
+        : `Bs. ${sumLocal.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const prodArr = Object.values(prodMap).sort((a, b) => b.qty - a.qty);
+      const tbody = document.getElementById("sales-products-tbody");
+      if (tbody) {
+        tbody.innerHTML = prodArr.length === 0
+          ? `<tr><td colspan="3" class="py-6 text-center text-xs text-slate-400">Sin ventas en este período.</td></tr>`
+          : prodArr.map(p => `<tr class="border-b border-slate-100"><td class="py-2 px-2 text-xs font-bold">${escapeHtml(p.nombre)}</td><td class="py-2 px-2 text-xs font-extrabold text-center">${p.qty}</td><td class="py-2 px-2 text-xs font-extrabold text-right text-emerald-700">${formatUSD(p.totalUsd)}</td></tr>`).join("");
+      }
+
+      const topDiv = document.getElementById("stats-top-selling");
+      const lowDiv = document.getElementById("stats-low-selling");
+      if (topDiv) {
+        const top5 = prodArr.slice(0, 5);
+        const maxQ = top5.length > 0 ? Math.max(...top5.map(x => x.qty), 1) : 1;
+        topDiv.innerHTML = top5.length === 0 ? `<p class="text-xs text-slate-400">Sin datos aún.</p>` : top5.map(p => `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold"><span class="truncate pr-2">${escapeHtml(p.nombre)}</span><span class="text-emerald-700">${p.qty} und</span></div><div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${Math.max(12, Math.round((p.qty / maxQ) * 100))}%"></div></div></div>`).join("");
+      }
+      if (lowDiv) {
+        const names = (storeState.productos || []).map(x => String(x.Nombre || "").trim()).filter(Boolean);
+        const low5 = names.map(n => prodMap[n] || { nombre: n, qty: 0, totalUsd: 0 }).sort((a, b) => a.qty - b.qty).slice(0, 5);
+        lowDiv.innerHTML = low5.length === 0 ? `<p class="text-xs text-slate-400">Sin catálogo.</p>` : low5.map(p => `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold"><span class="truncate pr-2">${escapeHtml(p.nombre)}</span><span class="text-amber-700">${p.qty} und</span></div><div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${p.qty === 0 ? 8 : Math.min(100, Math.max(15, p.qty * 15))}%"></div></div></div>`).join("");
+      }
+
+      window._lastSalesSummary = { sales, prodArr, sumUsd, sumLocal, localLabel, copOn };
+      recalcCajaDiff();
+    }
+    function recalcCajaDiff() {
+      const s = window._lastSalesSummary || { sumUsd: 0, sumLocal: 0, copOn: false };
+      const realUsd = parseFloat(document.getElementById("caja-real-usd")?.value) || 0;
+      const realLoc = parseFloat(document.getElementById("caja-real-local")?.value) || 0;
+      const diffUsd = realUsd - s.sumUsd;
+      const diffLoc = realLoc - s.sumLocal;
+      const resEl = document.getElementById("caja-diff-result");
+      if (!resEl) return;
+      const locTxt = s.copOn
+        ? `${diffLoc >= 0 ? "+" : ""}${Math.round(diffLoc).toLocaleString("es-CO")} COP`
+        : `${diffLoc >= 0 ? "+" : ""}Bs. ${diffLoc.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const badge = Math.abs(diffUsd) < 0.05 && Math.abs(diffLoc) < 1
+        ? `<span class="text-emerald-700 font-black">✅ CAJA CUADRADA</span>`
+        : (diffUsd >= 0 ? `<span class="text-blue-700 font-black">📈 SOBRANTE</span>` : `<span class="text-rose-700 font-black">⚠️ FALTANTE</span>`);
+      resEl.innerHTML = `${badge} • Dif. USD: <b>${diffUsd >= 0 ? "+" : ""}${formatUSD(diffUsd)}</b> | Dif. ${s.copOn ? "COP" : "Bs"}: <b>${locTxt}</b>`;
+    }
+
+    function printSalesThermalReport() {
+      const cfg = storeState.configuracion || {};
+      const s = window._lastSalesSummary || { sales: [], prodArr: [], sumUsd: 0, sumLocal: 0, localLabel: "Bs", copOn: false };
+      const periodName = activeSalesPeriod === "day" ? "DIARIO" : (activeSalesPeriod === "week" ? "SEMANAL" : "MENSUAL");
+      const now = new Date();
+      const fechaStr = now.toLocaleDateString("es-VE") + " " + now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
+      const rows = s.prodArr.map(p => `<div style="display:flex;justify-content:space-between;font-size:10px;border-bottom:1px dashed #ccc;padding:3px 0;"><span>${p.qty}x ${escapeHtml(p.nombre)}</span><b>${formatUSD(p.totalUsd)}</b></div>`).join("") || `<div style="font-size:10px;text-align:center;">Sin ventas</div>`;
+      const locTotalStr = s.copOn ? `$${Math.round(s.sumLocal).toLocaleString("es-CO")} COP` : `Bs. ${s.sumLocal.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const receiptEl = document.getElementById("thermal-receipt-print");
+      receiptEl.innerHTML = `<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;"><div style="font-weight:bold;font-size:13px;text-transform:uppercase;">${escapeHtml(cfg.Nombre_Tienda || "ZettaApps Store")}</div><div style="font-weight:bold;">REPORTE VENTAS ${periodName}</div><div style="font-size:10px;">${fechaStr}</div></div><div>${rows}</div><div style="border-top:1px dashed #000;padding-top:6px;font-size:11px;"><div style="display:flex;justify-content:space-between;"><span>Tickets:</span><b>${s.sales.length}</b></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL USD:</span><span>${formatUSD(s.sumUsd)}</span></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL ${s.localLabel}:</span><span>${locTotalStr}</span></div></div><div style="text-align:center;border-top:1px dashed #000;padding-top:5px;margin-top:6px;font-size:9px;">Powered by ZettaApps</div>`;
+      setTimeout(() => window.print(), 120);
+    }
+
+    function printCajaCloseThermal() {
+      const cfg = storeState.configuracion || {};
+      const s = window._lastSalesSummary || { sumUsd: 0, sumLocal: 0, localLabel: "Bs", copOn: false };
+      const realUsd = parseFloat(document.getElementById("caja-real-usd")?.value) || 0;
+      const realLoc = parseFloat(document.getElementById("caja-real-local")?.value) || 0;
+      const diffUsd = realUsd - s.sumUsd;
+      const diffLoc = realLoc - s.sumLocal;
+      const now = new Date();
+      const fechaStr = now.toLocaleDateString("es-VE") + " " + now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
+      const fmtL = (v) => s.copOn ? `$${Math.round(v).toLocaleString("es-CO")} COP` : `Bs. ${v.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const receiptEl = document.getElementById("thermal-receipt-print");
+      receiptEl.innerHTML = `<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;"><div style="font-weight:bold;font-size:13px;text-transform:uppercase;">${escapeHtml(cfg.Nombre_Tienda || "ZettaApps Store")}</div><div style="font-weight:bold;">CUADRE DE CAJA DUAL</div><div style="font-size:10px;">${fechaStr}</div></div><div style="font-size:10px;"><div style="font-weight:bold;border-bottom:1px dashed #ccc;">--- USD ---</div><div style="display:flex;justify-content:space-between;"><span>Sistema:</span><b>${formatUSD(s.sumUsd)}</b></div><div style="display:flex;justify-content:space-between;"><span>Contado:</span><b>${formatUSD(realUsd)}</b></div><div style="display:flex;justify-content:space-between;"><span>Dif. USD:</span><b>${diffUsd >= 0 ? "+" : ""}${formatUSD(diffUsd)}</b></div><div style="font-weight:bold;border-bottom:1px dashed #ccc;margin-top:6px;">--- ${s.localLabel} ---</div><div style="display:flex;justify-content:space-between;"><span>Sistema:</span><b>${fmtL(s.sumLocal)}</b></div><div style="display:flex;justify-content:space-between;"><span>Contado:</span><b>${fmtL(realLoc)}</b></div><div style="display:flex;justify-content:space-between;"><span>Dif. ${s.localLabel}:</span><b>${diffLoc >= 0 ? "+" : ""}${fmtL(diffLoc)}</b></div></div><div style="text-align:center;border-top:1px dashed #000;padding-top:5px;margin-top:8px;font-size:9px;">FIRMA CAJERO: ___________________<br>Powered by ZettaApps</div>`;
+      setTimeout(() => window.print(), 120);
+    }
 
   </script>
 </body>
