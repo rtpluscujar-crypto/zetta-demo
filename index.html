@@ -379,10 +379,10 @@
     </div>
 
     <!-- Tabs Admin -->
-    <div class="bg-white border-b border-slate-200 px-4 flex gap-2 shrink-0">
-      <button id="tab-btn-products" onclick="switchAdminTab('products')" class="px-4 py-3 text-sm font-bold border-b-2 border-slate-900 text-slate-900">📦 Productos</button>
-      <button id="tab-btn-config" onclick="switchAdminTab('config')" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">⚙️ Configuración y Promo</button>
-         <button id="tab-btn-sales" onclick="switchAdminTab('sales'); renderSalesModule();" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">📊 Ventas y Caja</button>
+            <button id="tab-btn-products" onclick="switchAdminTab('products')" class="flex-1 px-2 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-slate-900 text-slate-900 text-center whitespace-nowrap">📦 Productos</button>
+        <button id="tab-btn-config" onclick="switchAdminTab('config')" class="flex-1 px-2 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 text-center whitespace-nowrap">⚙️ Ajustes</button>
+        <button id="tab-btn-sales" onclick="switchAdminTab('sales'); renderSalesModule();" class="flex-1 px-2 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 text-center whitespace-nowrap">📊 Ventas</button>
+
      
     </div>
 
@@ -1941,8 +1941,9 @@ updateAdminQRCard();
         config: { el: document.getElementById("admin-tab-config"), btn: document.getElementById("tab-btn-config") },
         sales: { el: document.getElementById("admin-tab-sales"), btn: document.getElementById("tab-btn-sales") }
       };
-      const activeCls = "px-4 py-3 text-sm font-bold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap";
-      const idleCls = "px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap";
+            const activeCls = "flex-1 px-2 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-slate-900 text-slate-900 text-center whitespace-nowrap";
+      const idleCls = "flex-1 px-2 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 text-center whitespace-nowrap";
+
       Object.keys(tabs).forEach(k => {
         const isTarget = k === tab;
         if (tabs[k].el) tabs[k].el.classList.toggle("hidden", !isTarget);
