@@ -254,17 +254,7 @@
             <label class="block text-xs font-bold text-slate-600 mb-1">Notas adicionales (opcional)</label>
             <input id="checkout-notes" type="text" placeholder="Ej: Sin cebolla, pago en efectivo o transferencia..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm" />
                             </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">💳 Forma de Pago</label>
-                    <select id="checkout-payment" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-800 text-sm outline-none focus:border-emerald-500">
-                      <option value="Pago Móvil (Bs)">📱 Pago Móvil (Bs)</option>
-                      <option value="Efectivo USD ($)">💵 Efectivo USD ($)</option>
-                      <option value="Pesos Colombianos (COP)">🇨🇴 Pesos Colombianos (COP)</option>
-                      <option value="Zelle">🏦 Zelle</option>
-                      <option value="Binance Pay / USDT">🟡 Binance Pay / USDT</option>
-                      <option value="Punto de Venta / Biopago">💳 Punto de Venta / Biopago</option>
-                    </select>
-                  </div>
+                  
                 </div>
               </div>
               <div class="flex gap-1.5 px-5 pb-3">
@@ -278,13 +268,7 @@
                   <span>Total a pagar</span>
                   <span id="cart-modal-total" class="text-xl text-emerald-600">$0.00</span>
                 </div>
-                <div class="flex gap-2">
-                  <button type="button" onclick="copyCartAmount('VES')" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100">📋 Copiar Bs</button>
-                  <button type="button" id="btn-copy-cop" onclick="copyCartAmount('COP')" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-amber-700 hover:bg-amber-50">📋 Copiar COP</button>
-  <button type="button" onclick="printThermalDeliveryNote()" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800">🖨️ Nota</button>
-               
-   <button type="button" onclick="copyCartOrderText()" class="flex-1 py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100">📄 Copiar Pedido</button>
-                </div>
+                
                 <button onclick="sendWhatsAppOrder()" class="w-full py-3.5 rounded-xl bg-green-600 hover:bg-green-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-green-600/25 flex items-center justify-center gap-2 transition">
                   <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.219-1.625-1.219-3.094s.766-2.188 1.047-2.484c.266-.297.594-.375.797-.375.203 0 .391.016.563.016.188 0 .422-.063.656.516.25.594.844 2.063.922 2.219.078.156.125.344.016.547-.094.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.141.688-.078.188-.219.797-.922 1.016-1.234.219-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.719-.172 1.422z"/></svg>
                   Enviar Pedido por WhatsApp
@@ -609,6 +593,17 @@
         </form>
       </div>
           <div id="admin-tab-sales" class="hidden space-y-5">
+          <div class="bg-white p-4 rounded-2xl border-2 border-amber-300 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="font-extrabold text-slate-900 text-base">🕒 Órdenes / Citas Pendientes</h3>
+              <span id="pending-orders-count" class="bg-amber-500 text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <input type="text" oninput="filterPendingOrders(this.value)" placeholder="Buscar #ORD o cliente..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold w-44 sm:w-56" />
+          </div>
+          <div id="pending-orders-list" class="space-y-2.5"></div>
+        </div>
+        
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1796,23 +1791,14 @@ updateAdminQRCard();
         return `• ${item.qty}x *${item.Nombre}* - ${formatUSD(sub)}${item.note ? `\n  _Detalle: ${item.note}_` : ""}`;
       }).join("\n");
 
-            const copOn = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
+                  const copOn = String(cfg.Activacion_COP || cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
       const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
       const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
-      const payText = String(payment || "").toUpperCase();
-      const isCopPay = payText.includes("COP") || payText.includes("PESO");
-      const isBsPay = payText.includes("PAGO MÓVIL") || payText.includes("PAGO MOVIL") || payText.includes("(BS)") || payText.includes("BIOPAGO");
+      const orderNum = payment && String(payment).startsWith("ORD-") ? payment : ("ORD-" + Date.now().toString().slice(-4));
 
       let totalsText = `💰 *TOTAL USD:* ${formatUSD(total)}`;
-      if (isCopPay) {
-        if (copOn && tasaCop > 0) totalsText += `\n🇨🇴 *TOTAL COP:* $${Math.round(total * tasaCop).toLocaleString("es-CO")} COP`;
-      } else if (isBsPay) {
-        if (tasaVen > 0) totalsText += `\n🇻🇪 *TOTAL Bs (BCV):* Bs. ${(total * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      } else {
-        if (copOn && tasaCop > 0) totalsText += `\n🇨🇴 *TOTAL COP:* $${Math.round(total * tasaCop).toLocaleString("es-CO")} COP`;
-        if (tasaVen > 0) totalsText += `\n🇻🇪 *TOTAL Bs (BCV):* Bs. ${(total * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      }
-
+      if (copOn && tasaCop > 0) totalsText += `\n🇨🇴 *TOTAL COP:* $${Math.round(total * tasaCop).toLocaleString("es-CO")} COP`;
+      if (tasaVen > 0) totalsText += `\n🇻🇪 *TOTAL Bs (BCV):* Bs. ${(total * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
       const footerInfo = [
         cfg.Horario_Atencion ? `🕒 *Horario:* ${cfg.Horario_Atencion}` : "",
@@ -1822,23 +1808,21 @@ updateAdminQRCard();
       const locLine = deliveryMode === "Delivery"
         ? `📍 *Dirección:* ${address}\n`
         : deliveryMode === "Comer aquí / Cita"
-        ? `🍽️ *Consumo en el local / Cita*\n`
-        : `🏪 *Retiro directo en tienda*\n`;
+          ? `🍽️ *Consumo en el local / Cita*\n`
+          : `🏪 *Retiro directo en tienda*\n`;
 
-      return `🧾 *NUEVO PEDIDO - ${(cfg.Nombre_Negocio || "TIENDA").toUpperCase()}*\n` +
-        `🚚 *Modalidad:* ${deliveryMode.toUpperCase()}\n` +
-        `💳 *Pago:* ${payment}\n` +
-        `--------------------------------\n` +
-        `${lines}\n` +
-        `--------------------------------\n` +
-        `${totalsText}\n\n` +
-        `👤 *Cliente:* ${name}\n` +
-        locLine +
-        (notes ? `📝 *Notas:* ${notes}\n` : "") +
-        (footerInfo ? `\n${footerInfo}\n` : "") +
-        `\n${(cfg.Pie_Ticket || "").trim() || "¡Muchas gracias! Quedo atento."}`;
+      return `🧾 *ORDEN #${orderNum} - ${(cfg.Nombre_Negocio || "TIENDA").toUpperCase()}*\n` +
+             `🚚 *Modalidad:* ${deliveryMode.toUpperCase()}\n` +
+             `---------------------------------\n` +
+             `${lines}\n` +
+             `---------------------------------\n` +
+             `${totalsText}\n\n` +
+             `👤 *Cliente:* ${name}\n` +
+             locLine +
+             (notes ? `📝 *Notas:* ${notes}\n` : "") +
+             (footerInfo ? `\n${footerInfo}\n` : "") +
+             `\n${(cfg.Pie_Ticket || "").trim() || "¡Muchas gracias! Quedo atento."}`;
     }
-
     function copyCartAmount(curr) {
       if (cart.length === 0) return showToast("Tu carrito está vacío", "error");
       const cfg = storeState.configuracion || {};
@@ -1863,20 +1847,16 @@ updateAdminQRCard();
       const name = document.getElementById("checkout-name").value.trim() || "Cliente";
       const address = document.getElementById("checkout-address").value.trim();
       const notes = document.getElementById("checkout-notes").value.trim();
-      const payment = document.getElementById("checkout-payment")?.value || "Pago Móvil (Bs)";
-      navigator.clipboard.writeText(buildOrderTicketText(name, address, notes, payment));
-      showToast("Pedido copiado al portapapeles", "success");
+      const orderNum = "ORD-" + Date.now().toString().slice(-4);
+      navigator.clipboard.writeText(buildOrderTicketText(name, address, notes, orderNum));
+      showToast("Pedido #" + orderNum + " copiado", "success");
     }
 
     function sendWhatsAppOrder() {
-      if (cart.length === 0) {
-        showToast("Tu carrito está vacío", "error");
-        return;
-      }
+      if (cart.length === 0) return showToast("Tu carrito está vacío", "error");
       const name = document.getElementById("checkout-name").value.trim();
       const address = document.getElementById("checkout-address").value.trim();
       const notes = document.getElementById("checkout-notes").value.trim();
-      const payment = document.getElementById("checkout-payment")?.value || "Pago Móvil (Bs)";
 
       if (!name || (deliveryMode === "Delivery" && !address)) {
         showToast(deliveryMode === "Delivery" ? "Ingresa tu Nombre y Dirección" : "Ingresa tu Nombre", "error");
@@ -1885,20 +1865,20 @@ updateAdminQRCard();
 
       const cfg = storeState.configuracion || {};
       const phone = sanitizeWhatsApp(cfg.WhatsApp_Pedidos);
-      if (!phone) {
-        showToast("El negocio no tiene configurado el WhatsApp de pedidos", "error");
-        return;
-      }
+      if (!phone) return showToast("El negocio no tiene configurado el WhatsApp de pedidos", "error");
 
-      const ticket = buildOrderTicketText(name, address, notes, payment);
-            window.open("https://" + "wa.me/" + phone + "?text=" + encodeURIComponent(ticket), "_blank");
+      const orderNum = "ORD-" + Date.now().toString().slice(-4);
+      const ticket = buildOrderTicketText(name, address, notes, orderNum);
+      registerPendingCartOrder(orderNum, name, deliveryMode);
+      window.open("https://" + "wa.me/" + phone + "?text=" + encodeURIComponent(ticket), "_blank");
 
       cart = [];
       saveCartStorage();
       updateCartUI();
       closeModal("cart-modal");
-      showToast("Pedido listo: presiona Enviar (➤) en WhatsApp", "success");
+      showToast("Orden #" + orderNum + " enviada por WhatsApp", "success");
     }
+
 
 
     // =========================================================================
@@ -2544,50 +2524,94 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
     window.loadTemplatesFromMaster();
 
 
-    // ==========================================
-    // MÓDULO DE VENTAS, CUADRE DE CAJA Y ESTADÍSTICAS
+      // ==========================================
+    // MÓDULO DE ÓRDENES PENDIENTES, VENTAS Y CAJA
     // ==========================================
     let activeSalesPeriod = "day";
+    let pendingSearchQuery = "";
 
-    function registerCurrentCartSale(sourceLabel) {
+    function registerPendingCartOrder(orderId, clientName, extraNote) {
       if (!cart || cart.length === 0) return;
       const cfg = storeState.configuracion || {};
-      const name = (document.getElementById("cust-name")?.value || "Cliente Mostrador").trim();
-      const payment = (document.getElementById("cust-payment")?.value || "Por definir").trim();
       const copOn = String(cfg.Activacion_COP || cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
       const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
       const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
-
       let totalUsd = 0;
       const itemsClean = cart.map(it => {
         const u = parsePrice(it.Precio_USD);
         totalUsd += u * it.qty;
         return { id: it.ID, nombre: it.Nombre, qty: it.qty, unit: u, sub: u * it.qty };
       });
-
       const monedaLocal = (copOn && tasaCop > 0) ? "COP" : "Bs";
       const tasaLocal = (copOn && tasaCop > 0) ? tasaCop : tasaVen;
       const totalLocal = (copOn && tasaCop > 0) ? Math.round(totalUsd * tasaCop) : Number((totalUsd * tasaVen).toFixed(2));
       const now = new Date();
       const fechaIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const horaStr = now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
-
       const saleObj = {
-        ID_Venta: "V-" + Date.now().toString().slice(-6),
-        Fecha: fechaIso, Hora: horaStr, Cliente: name,
-        Items_JSON: JSON.stringify(itemsClean),
-        Total_USD: Number(totalUsd.toFixed(2)),
-        Tasa_Local: tasaLocal, Total_Local: totalLocal,
-        Moneda_Local: monedaLocal,
-        Metodo_Pago: payment + (sourceLabel ? ` (${sourceLabel})` : "")
+        ID_Venta: orderId, Fecha: fechaIso, Hora: horaStr, Cliente: clientName || "Cliente",
+        Items_JSON: JSON.stringify(itemsClean), Total_USD: Number(totalUsd.toFixed(2)),
+        Tasa_Local: tasaLocal, Total_Local: totalLocal, Moneda_Local: monedaLocal,
+        Metodo_Pago: extraNote || "Por definir", Estado: "PENDIENTE"
       };
-
       if (!Array.isArray(storeState.ventas)) storeState.ventas = [];
       storeState.ventas.unshift(saleObj);
       apiPost(Object.assign({ action: "saveSale" }, saleObj)).catch(() => {});
-      if (!document.getElementById("admin-tab-sales")?.classList.contains("hidden")) renderSalesModule();
+    }
+      function confirmPendingSale(orderId, shouldPrint) {
+      const list = Array.isArray(storeState.ventas) ? storeState.ventas : [];
+      const order = list.find(v => String(v.ID_Venta).trim() === String(orderId).trim());
+      if (!order) return;
+      const sel = document.getElementById("pay-sel-" + orderId);
+      const method = sel ? sel.value : "Efectivo USD";
+      order.Metodo_Pago = method;
+      order.Estado = "PAGADA";
+      apiPost({ action: "confirmSale", ID_Venta: orderId, Metodo_Pago: method, Estado: "PAGADA" }).catch(() => {});
+      renderSalesModule();
+      showToast(`✅ Orden #${orderId} cobrada (${method})`, "success");
+      if (shouldPrint) printConfirmedOrderThermal(order);
     }
 
+    function cancelPendingSale(orderId) {
+      const list = Array.isArray(storeState.ventas) ? storeState.ventas : [];
+      const order = list.find(v => String(v.ID_Venta).trim() === String(orderId).trim());
+      if (!order) return;
+      order.Estado = "ANULADA";
+      apiPost({ action: "confirmSale", ID_Venta: orderId, Metodo_Pago: "Anulada", Estado: "ANULADA" }).catch(() => {});
+      renderSalesModule();
+      showToast(`Orden #${orderId} anulada`, "info");
+    }
+
+    function filterPendingOrders(q) {
+      pendingSearchQuery = String(q || "").trim().toLowerCase();
+      renderPendingOrdersList();
+    }
+
+    function renderPendingOrdersList() {
+      const box = document.getElementById("pending-orders-list");
+      const badge = document.getElementById("pending-orders-count");
+      if (!box) return;
+      const all = Array.isArray(storeState.ventas) ? storeState.ventas : [];
+      const pend = all.filter(v => String(v.Estado || "PAGADA").trim().toUpperCase() === "PENDIENTE");
+      if (badge) badge.textContent = pend.length;
+
+      const filtered = pend.filter(v => !pendingSearchQuery ||
+        String(v.ID_Venta || "").toLowerCase().includes(pendingSearchQuery) ||
+        String(v.Cliente || "").toLowerCase().includes(pendingSearchQuery));
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">No hay órdenes o citas pendientes por cobrar.</p>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(o => {
+        const oid = escapeHtml(String(o.ID_Venta || ""));
+        const locTxt = o.Moneda_Local === "COP"
+          ? `$${Math.round(Number(o.Total_Local || 0)).toLocaleString("es-CO")} COP`
+          : `Bs. ${Number(o.Total_Local || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        return `<div class="p-3 rounded-xl border border-amber-200 bg-amber-50/60 space-y-2"><div class="flex items-center justify-between gap-2"><div><span class="inline-block bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">#${oid}</span> <span class="text-xs font-extrabold text-slate-900">${escapeHtml(o.Cliente || "Cliente")}</span><div class="text-[11px] text-slate-500">${escapeHtml(o.Fecha || "")} • ${escapeHtml(o.Hora || "")}</div></div><div class="text-right"><div class="text-sm font-black text-emerald-700">${formatUSD(Number(o.Total_USD || 0))}</div><div class="text-[11px] font-bold text-slate-600">${locTxt}</div></div></div><div class="flex flex-wrap items-center gap-1.5 pt-1"><select id="pay-sel-${oid}" class="flex-1 min-w-[135px] px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800"><option value="Efectivo USD">💵 Efectivo USD</option><option value="Pago Móvil (Bs)">📱 Pago Móvil (Bs)</option><option value="Punto de Venta (Bs)">💳 Punto de Venta (Bs)</option><option value="Efectivo COP">🇨🇴 Efectivo COP</option><option value="Zelle / Binance">🌐 Zelle / Binance</option><option value="Mixto">🔀 Pago Mixto</option></select><button type="button" onclick="confirmPendingSale('${oid}', true)" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow">✅ Cobrar + Nota</button><button type="button" onclick="cancelPendingSale('${oid}')" class="px-2.5 py-2 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">✕</button></div></div>`;
+      }).join("");
+    }
     function setSalesPeriod(period) {
       activeSalesPeriod = period;
       ["day", "week", "month"].forEach(p => {
@@ -2598,11 +2622,13 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
       });
       renderSalesModule();
     }
+
     function getFilteredSales() {
       const list = Array.isArray(storeState.ventas) ? storeState.ventas : [];
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       return list.filter(v => {
+        if (String(v.Estado || "PAGADA").trim().toUpperCase() !== "PAGADA") return false;
         const f = String(v.Fecha || "").slice(0, 10);
         if (!f) return false;
         if (activeSalesPeriod === "day") return f === todayStr;
@@ -2615,7 +2641,20 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
       });
     }
 
+    function printConfirmedOrderThermal(order) {
+      const cfg = storeState.configuracion || {};
+      let items = [];
+      try { items = typeof order.Items_JSON === "string" ? JSON.parse(order.Items_JSON) : (order.Items_JSON || []); } catch (e) {}
+      const rows = items.map(it => `<div style="display:flex;justify-content:space-between;font-size:10px;border-bottom:1px dashed #ccc;padding:3px 0;"><span>${it.qty}x ${escapeHtml(it.nombre)}</span><b>${formatUSD(Number(it.sub || 0))}</b></div>`).join("");
+      const locTxt = order.Moneda_Local === "COP"
+        ? `$${Math.round(Number(order.Total_Local || 0)).toLocaleString("es-CO")} COP`
+        : `Bs. ${Number(order.Total_Local || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const receiptEl = document.getElementById("thermal-receipt-print");
+      receiptEl.innerHTML = `<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;"><div style="font-weight:bold;font-size:13px;text-transform:uppercase;">${escapeHtml(cfg.Nombre_Negocio || cfg.Nombre_Tienda || "ZettaApps")}</div><div style="font-weight:bold;font-size:11px;">NOTA DE ENTREGA #${escapeHtml(order.ID_Venta || "")}</div><div style="font-size:10px;">${escapeHtml(order.Fecha || "")} ${escapeHtml(order.Hora || "")}</div></div><div style="font-size:10px;margin-bottom:6px;"><div><b>Cliente:</b> ${escapeHtml(order.Cliente || "")}</div><div><b>Pago:</b> ${escapeHtml(order.Metodo_Pago || "Pagado")} (CANCELADO)</div></div><div>${rows}</div><div style="border-top:1px dashed #000;padding-top:6px;font-size:11px;"><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL USD:</span><span>${formatUSD(Number(order.Total_USD || 0))}</span></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL ${escapeHtml(order.Moneda_Local || "Bs")}:</span><span>${locTxt}</span></div></div><div style="text-align:center;border-top:1px dashed #000;padding-top:5px;margin-top:6px;font-size:9px;">¡Gracias por su preferencia!<br>Powered by ZettaApps</div>`;
+      setTimeout(() => window.print(), 120);
+    }
     function renderSalesModule() {
+      renderPendingOrdersList();
       const cfg = storeState.configuracion || {};
       const copOn = String(cfg.Activacion_COP || cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
       const localLabel = copOn ? "COP" : "Bs";
@@ -2651,7 +2690,7 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
       const tbody = document.getElementById("sales-products-tbody");
       if (tbody) {
         tbody.innerHTML = prodArr.length === 0
-          ? `<tr><td colspan="3" class="py-6 text-center text-xs text-slate-400">Sin ventas en este período.</td></tr>`
+          ? `<tr><td colspan="3" class="py-6 text-center text-xs text-slate-400">Sin ventas cobradas en este período.</td></tr>`
           : prodArr.map(p => `<tr class="border-b border-slate-100"><td class="py-2 px-2 text-xs font-bold">${escapeHtml(p.nombre)}</td><td class="py-2 px-2 text-xs font-extrabold text-center">${p.qty}</td><td class="py-2 px-2 text-xs font-extrabold text-right text-emerald-700">${formatUSD(p.totalUsd)}</td></tr>`).join("");
       }
 
@@ -2671,6 +2710,7 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
       window._lastSalesSummary = { sales, prodArr, sumUsd, sumLocal, localLabel, copOn };
       recalcCajaDiff();
     }
+
     function recalcCajaDiff() {
       const s = window._lastSalesSummary || { sumUsd: 0, sumLocal: 0, copOn: false };
       const realUsd = parseFloat(document.getElementById("caja-real-usd")?.value) || 0;
@@ -2697,7 +2737,7 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
       const rows = s.prodArr.map(p => `<div style="display:flex;justify-content:space-between;font-size:10px;border-bottom:1px dashed #ccc;padding:3px 0;"><span>${p.qty}x ${escapeHtml(p.nombre)}</span><b>${formatUSD(p.totalUsd)}</b></div>`).join("") || `<div style="font-size:10px;text-align:center;">Sin ventas</div>`;
       const locTotalStr = s.copOn ? `$${Math.round(s.sumLocal).toLocaleString("es-CO")} COP` : `Bs. ${s.sumLocal.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const receiptEl = document.getElementById("thermal-receipt-print");
-      receiptEl.innerHTML = `<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;"><div style="font-weight:bold;font-size:13px;text-transform:uppercase;">${escapeHtml(cfg.Nombre_Tienda || "ZettaApps Store")}</div><div style="font-weight:bold;">REPORTE VENTAS ${periodName}</div><div style="font-size:10px;">${fechaStr}</div></div><div>${rows}</div><div style="border-top:1px dashed #000;padding-top:6px;font-size:11px;"><div style="display:flex;justify-content:space-between;"><span>Tickets:</span><b>${s.sales.length}</b></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL USD:</span><span>${formatUSD(s.sumUsd)}</span></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL ${s.localLabel}:</span><span>${locTotalStr}</span></div></div><div style="text-align:center;border-top:1px dashed #000;padding-top:5px;margin-top:6px;font-size:9px;">Powered by ZettaApps</div>`;
+      receiptEl.innerHTML = `<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;"><div style="font-weight:bold;font-size:13px;text-transform:uppercase;">${escapeHtml(cfg.Nombre_Negocio || cfg.Nombre_Tienda || "ZettaApps")}</div><div style="font-weight:bold;">REPORTE VENTAS ${periodName}</div><div style="font-size:10px;">${fechaStr}</div></div><div>${rows}</div><div style="border-top:1px dashed #000;padding-top:6px;font-size:11px;"><div style="display:flex;justify-content:space-between;"><span>Tickets cobrados:</span><b>${s.sales.length}</b></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL USD:</span><span>${formatUSD(s.sumUsd)}</span></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL ${s.localLabel}:</span><span>${locTotalStr}</span></div></div><div style="text-align:center;border-top:1px dashed #000;padding-top:5px;margin-top:6px;font-size:9px;">Powered by ZettaApps</div>`;
       setTimeout(() => window.print(), 120);
     }
 
@@ -2712,9 +2752,10 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
       const fechaStr = now.toLocaleDateString("es-VE") + " " + now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" });
       const fmtL = (v) => s.copOn ? `$${Math.round(v).toLocaleString("es-CO")} COP` : `Bs. ${v.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const receiptEl = document.getElementById("thermal-receipt-print");
-      receiptEl.innerHTML = `<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;"><div style="font-weight:bold;font-size:13px;text-transform:uppercase;">${escapeHtml(cfg.Nombre_Tienda || "ZettaApps Store")}</div><div style="font-weight:bold;">CUADRE DE CAJA DUAL</div><div style="font-size:10px;">${fechaStr}</div></div><div style="font-size:10px;"><div style="font-weight:bold;border-bottom:1px dashed #ccc;">--- USD ---</div><div style="display:flex;justify-content:space-between;"><span>Sistema:</span><b>${formatUSD(s.sumUsd)}</b></div><div style="display:flex;justify-content:space-between;"><span>Contado:</span><b>${formatUSD(realUsd)}</b></div><div style="display:flex;justify-content:space-between;"><span>Dif. USD:</span><b>${diffUsd >= 0 ? "+" : ""}${formatUSD(diffUsd)}</b></div><div style="font-weight:bold;border-bottom:1px dashed #ccc;margin-top:6px;">--- ${s.localLabel} ---</div><div style="display:flex;justify-content:space-between;"><span>Sistema:</span><b>${fmtL(s.sumLocal)}</b></div><div style="display:flex;justify-content:space-between;"><span>Contado:</span><b>${fmtL(realLoc)}</b></div><div style="display:flex;justify-content:space-between;"><span>Dif. ${s.localLabel}:</span><b>${diffLoc >= 0 ? "+" : ""}${fmtL(diffLoc)}</b></div></div><div style="text-align:center;border-top:1px dashed #000;padding-top:5px;margin-top:8px;font-size:9px;">FIRMA CAJERO: ___________________<br>Powered by ZettaApps</div>`;
+      receiptEl.innerHTML = `<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;"><div style="font-weight:bold;font-size:13px;text-transform:uppercase;">${escapeHtml(cfg.Nombre_Negocio || cfg.Nombre_Tienda || "ZettaApps")}</div><div style="font-weight:bold;">CUADRE DE CAJA DUAL</div><div style="font-size:10px;">${fechaStr}</div></div><div style="font-size:10px;"><div style="font-weight:bold;border-bottom:1px dashed #ccc;">--- USD ---</div><div style="display:flex;justify-content:space-between;"><span>Sistema:</span><b>${formatUSD(s.sumUsd)}</b></div><div style="display:flex;justify-content:space-between;"><span>Contado:</span><b>${formatUSD(realUsd)}</b></div><div style="display:flex;justify-content:space-between;"><span>Dif. USD:</span><b>${diffUsd >= 0 ? "+" : ""}${formatUSD(diffUsd)}</b></div><div style="font-weight:bold;border-bottom:1px dashed #ccc;margin-top:6px;">--- ${s.localLabel} ---</div><div style="display:flex;justify-content:space-between;"><span>Sistema:</span><b>${fmtL(s.sumLocal)}</b></div><div style="display:flex;justify-content:space-between;"><span>Contado:</span><b>${fmtL(realLoc)}</b></div><div style="display:flex;justify-content:space-between;"><span>Dif. ${s.localLabel}:</span><b>${diffLoc >= 0 ? "+" : ""}${fmtL(diffLoc)}</b></div></div><div style="text-align:center;border-top:1px dashed #000;padding-top:5px;margin-top:8px;font-size:9px;">FIRMA CAJERO: ___________________<br>Powered by ZettaApps</div>`;
       setTimeout(() => window.print(), 120);
     }
+
 
   </script>
 </body>
