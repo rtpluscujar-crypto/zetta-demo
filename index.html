@@ -2662,11 +2662,25 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
       if (lblLoc) lblLoc.textContent = copOn ? "Pesos Colombianos (COP)" : "Bolívares (Bs)";
 
       const sales = getFilteredSales();
-      let sumUsd = 0, sumLocal = 0;
+            let sumUsd = 0, sumLocal = 0;
+      let cajaUsd = 0, cajaLocal = 0;
       const prodMap = {};
       sales.forEach(s => {
-        sumUsd += Number(s.Total_USD || 0);
-        sumLocal += Number(s.Total_Local || 0);
+        const uVal = Number(s.Total_USD || 0);
+        const lVal = Number(s.Total_Local || 0);
+        const m = String(s.Metodo_Pago || "").toLowerCase();
+        sumUsd += uVal;
+        sumLocal += lVal;
+
+        if (m.includes("bs") || m.includes("móvil") || m.includes("movil") || m.includes("punto") || m.includes("cop")) {
+          cajaLocal += lVal;
+        } else if (m.includes("mixto")) {
+          cajaUsd += uVal / 2;
+          cajaLocal += lVal / 2;
+        } else {
+          cajaUsd += uVal;
+        }
+
         let items = [];
         try { items = typeof s.Items_JSON === "string" ? JSON.parse(s.Items_JSON) : (s.Items_JSON || []); } catch (e) {}
         items.forEach(it => {
@@ -2676,6 +2690,7 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
           prodMap[key].totalUsd += Number(it.sub || 0);
         });
       });
+
 
       const elCount = document.getElementById("sales-kpi-count");
       const elUsd = document.getElementById("sales-kpi-usd");
@@ -2707,7 +2722,8 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
         lowDiv.innerHTML = low5.length === 0 ? `<p class="text-xs text-slate-400">Sin catálogo.</p>` : low5.map(p => `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold"><span class="truncate pr-2">${escapeHtml(p.nombre)}</span><span class="text-amber-700">${p.qty} und</span></div><div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${p.qty === 0 ? 8 : Math.min(100, Math.max(15, p.qty * 15))}%"></div></div></div>`).join("");
       }
 
-      window._lastSalesSummary = { sales, prodArr, sumUsd, sumLocal, localLabel, copOn };
+            window._lastSalesSummary = { sales, prodArr, sumUsd: cajaUsd, sumLocal: cajaLocal, localLabel, copOn };
+
       recalcCajaDiff();
     }
 
