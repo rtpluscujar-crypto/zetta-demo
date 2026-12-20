@@ -2655,7 +2655,10 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
         : `Bs. ${Number(order.Total_Local || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const receiptEl = document.getElementById("thermal-receipt-print");
       receiptEl.innerHTML = `<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;"><div style="font-weight:bold;font-size:13px;text-transform:uppercase;">${escapeHtml(cfg.Nombre_Negocio || cfg.Nombre_Tienda || "ZettaApps")}</div><div style="font-weight:bold;font-size:11px;">NOTA DE ENTREGA #${escapeHtml(order.ID_Venta || "")}</div><div style="font-size:10px;">${escapeHtml(order.Fecha || "")} ${escapeHtml(order.Hora || "")}</div></div><div style="font-size:10px;margin-bottom:6px;"><div><b>Cliente:</b> ${escapeHtml(order.Cliente || "")}</div><div><b>Pago:</b> ${escapeHtml(order.Metodo_Pago || "Pagado")} (CANCELADO)</div></div><div>${rows}</div><div style="border-top:1px dashed #000;padding-top:6px;font-size:11px;"><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL USD:</span><span>${formatUSD(Number(order.Total_USD || 0))}</span></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL ${escapeHtml(order.Moneda_Local || "Bs")}:</span><span>${locTxt}</span></div></div><div style="text-align:center;border-top:1px dashed #000;padding-top:5px;margin-top:6px;font-size:9px;">¡Gracias por su preferencia!<br>Powered by ZettaApps</div>`;
-      setTimeout(() => window.print(), 120);
+            const prevTitle = document.title;
+      document.title = "Nota_" + (order.ID_Venta || Date.now());
+      setTimeout(() => { window.print(); setTimeout(() => { document.title = prevTitle; }, 1000); }, 150);
+
     }
     function renderSalesModule() {
       renderPendingOrdersList();
