@@ -575,6 +575,26 @@
               </div>
             </div>
           </div>
+           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-extrabold text-slate-900 text-sm">⚙️ Funciones Especiales del Rubro</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">⚖️ Venta por Peso (Kg / 250g)</label>
+              <select id="cfg-activar-peso" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                <option value="NO">NO (Solo por unidad)</option>
+                <option value="SI">SI (Carnicería / Frutería)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">📸 Galería Multi-Fotos (Hasta 4)</label>
+              <select id="cfg-activar-galeria" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                <option value="NO">NO (1 foto por ítem)</option>
+                <option value="SI">SI (Inmobiliaria / Autos / Catálogo)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+       
         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center space-y-3">
           <div class="text-xs font-black uppercase text-slate-800">📲 Código QR y Enlace Público de tu Tienda</div>
           <img id="admin-store-qr" src="" alt="QR Tienda" class="w-40 h-40 mx-auto rounded-xl border border-slate-200 bg-white p-2" />
@@ -754,6 +774,13 @@
           </div>
 
         </div>
+        <div id="prod-peso-wrap" class="hidden">
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">⚖️ Modalidad de Venta</label>
+          <select id="prod-tipo-venta" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-amber-50/70">
+            <option value="UNIDAD">📦 Por Unidad (1, 2, 3...)</option>
+            <option value="PESO">⚖️ Por Peso / Kilo (Saltos de 250g)</option>
+          </select>
+        </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Descripción</label>
@@ -783,6 +810,14 @@
           <input id="prod-img-url" type="text" oninput="syncPreview('prod-img-url','prod-img-preview')" placeholder="URL de imagen o Base64 generado..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
         </div>
       </div>
+        <div id="prod-galeria-wrap" class="hidden bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <label class="block text-xs font-extrabold text-slate-700">📸 Galería Adicional (Hasta 3 fotos extra)</label>
+          <div class="space-y-1.5">
+            <div class="flex gap-1.5 items-center"><input id="prod-img-url-2" type="text" placeholder="Foto 2 (URL o subir)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" /><label class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">📷<input type="file" accept="image/*" onchange="handleImageUpload(this, 'prod-img-url-2', 'prod-img-preview', 'prod-img-info')" class="hidden" /></label></div>
+            <div class="flex gap-1.5 items-center"><input id="prod-img-url-3" type="text" placeholder="Foto 3 (URL o subir)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" /><label class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">📷<input type="file" accept="image/*" onchange="handleImageUpload(this, 'prod-img-url-3', 'prod-img-preview', 'prod-img-info')" class="hidden" /></label></div>
+            <div class="flex gap-1.5 items-center"><input id="prod-img-url-4" type="text" placeholder="Foto 4 (URL o subir)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" /><label class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">📷<input type="file" accept="image/*" onchange="handleImageUpload(this, 'prod-img-url-4', 'prod-img-preview', 'prod-img-info')" class="hidden" /></label></div>
+          </div>
+        </div>
 
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex gap-2">
         <button type="button" onclick="closeModal('product-form-modal')" class="flex-1 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm">Cancelar</button>
@@ -1568,6 +1603,25 @@ updateAdminQRCard();
     }
 
 
+        let detailImgs = [];
+    let detailImgIdx = 0;
+    let detailSelectedQty = 1;
+
+    function cycleDetailImg(step) {
+      if (detailImgs.length <= 1) return;
+      detailImgIdx = (detailImgIdx + step + detailImgs.length) % detailImgs.length;
+      const imgEl = document.getElementById("detail-img");
+      if (imgEl) imgEl.src = detailImgs[detailImgIdx];
+      const badge = document.getElementById("detail-img-counter");
+      if (badge) badge.textContent = `${detailImgIdx + 1} / ${detailImgs.length}`;
+    }
+
+    function setDetailWeightQty(q, btn) {
+      detailSelectedQty = Number(q) || 0.25;
+      document.querySelectorAll(".wt-chip").forEach(b => b.className = "wt-chip px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700");
+      if (btn) btn.className = "wt-chip px-2.5 py-1.5 rounded-lg border-2 border-emerald-600 bg-emerald-50 text-xs font-black text-emerald-800";
+    }
+
     function openProductDetail(id) {
       const p = storeState.productos.find(x => String(x.ID) === String(id));
       if (!p) return;
@@ -1577,13 +1631,49 @@ updateAdminQRCard();
       const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
       const tasaVen = parseFloat(storeState.bcvRate || cfg.Tasa_VEN) || 0;
       const usd = parsePrice(p.Precio_USD);
+      const rawDesc = String(p.Descripcion || "");
+      const isKg = rawDesc.startsWith("[KG]");
+      detailSelectedQty = isKg ? 0.5 : 1;
 
-      document.getElementById("detail-img").src = p.Imagen_URL || FALLBACK_IMG;
-      document.getElementById("detail-cat").textContent = p.Categoria || "Producto";
+      detailImgs = String(p.Imagen_URL || "").split("|").map(s => s.trim()).filter(Boolean);
+      if (detailImgs.length === 0) detailImgs = [FALLBACK_IMG];
+      detailImgIdx = 0;
+      const imgEl = document.getElementById("detail-img");
+      imgEl.src = detailImgs[0];
+
+      let navBox = document.getElementById("detail-gallery-nav");
+      if (!navBox) {
+        navBox = document.createElement("div");
+        navBox.id = "detail-gallery-nav";
+        navBox.className = "flex items-center justify-between px-3 py-1.5 bg-slate-900 text-white text-xs font-bold";
+        imgEl.parentNode.insertBefore(navBox, imgEl.nextSibling);
+      }
+      if (detailImgs.length > 1) {
+        navBox.classList.remove("hidden");
+        navBox.innerHTML = `<button type="button" onclick="cycleDetailImg(-1)" class="px-2.5 py-1 rounded bg-white/15">◀ Ant</button><span id="detail-img-counter">1 / ${detailImgs.length}</span><button type="button" onclick="cycleDetailImg(1)" class="px-2.5 py-1 rounded bg-white/15">Sig ▶</button>`;
+      } else {
+        navBox.classList.add("hidden");
+      }
+
+      document.getElementById("detail-cat").textContent = (p.Categoria || "Producto") + (isKg ? " • Por Kilo" : "");
       document.getElementById("detail-name").textContent = p.Nombre || "";
-      document.getElementById("detail-desc").textContent = p.Descripcion || "";
-      document.getElementById("detail-usd").textContent = formatUSD(usd);
+      document.getElementById("detail-desc").textContent = rawDesc.replace(/^\[KG\]\s*/i, "");
+      document.getElementById("detail-usd").textContent = formatUSD(usd) + (isKg ? " / kg" : "");
       document.getElementById("detail-bs").textContent = tasaVen > 0 ? `Bs. ${(usd * tasaVen).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (BCV: ${tasaVen.toFixed(2)})` : "No disponible";
+
+      let wtBox = document.getElementById("detail-weight-box");
+      if (!wtBox) {
+        wtBox = document.createElement("div");
+        wtBox.id = "detail-weight-box";
+        wtBox.className = "space-y-1.5 pt-1";
+        document.getElementById("detail-note").parentNode.insertBefore(wtBox, document.getElementById("detail-note"));
+      }
+      if (isKg) {
+        wtBox.classList.remove("hidden");
+        wtBox.innerHTML = `<div class="text-xs font-extrabold text-slate-700">⚖️ Selecciona el peso inicial:</div><div class="flex flex-wrap gap-1.5"><button type="button" onclick="setDetailWeightQty(0.25, this)" class="wt-chip px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700">250g</button><button type="button" onclick="setDetailWeightQty(0.5, this)" class="wt-chip px-2.5 py-1.5 rounded-lg border-2 border-emerald-600 bg-emerald-50 text-xs font-black text-emerald-800">500g (½ kg)</button><button type="button" onclick="setDetailWeightQty(1, this)" class="wt-chip px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700">1 kg</button><button type="button" onclick="setDetailWeightQty(2, this)" class="wt-chip px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700">2 kg</button></div>`;
+      } else {
+        wtBox.classList.add("hidden");
+      }
 
       const copBox = document.getElementById("detail-cop-box");
       if (copOn && tasaCop > 0) {
@@ -1603,11 +1693,10 @@ updateAdminQRCard();
     function addDetailToCart() {
       if (!detailProductId) return;
       const note = document.getElementById("detail-note").value.trim();
-      addToCart(detailProductId, note);
+      addToCart(detailProductId, note, detailSelectedQty);
       closeModal("product-detail-modal");
     }
-
-        function setDeliveryMode(mode) {
+    function setDeliveryMode(mode) {
       deliveryMode = mode;
       const baseOn = "flex-1 py-2 rounded-xl font-bold text-[11px] bg-slate-900 text-white shadow-xs";
       const baseOff = "flex-1 py-2 rounded-xl font-bold text-[11px] bg-slate-100 text-slate-600";
@@ -1623,29 +1712,31 @@ updateAdminQRCard();
         else addrWrap.classList.add("hidden");
       }
     }
-    
-    // =========================================================================
-    // CARRITO Y TICKET DE WHATSAPP
-    // =========================================================================
+
     function saveCartStorage() {
       localStorage.setItem("wa_delivery_cart", JSON.stringify(cart));
     }
 
-        function addToCart(productId, note = "") {
+    function addToCart(productId, note = "", customQty = null) {
       const prod = storeState.productos.find(p => String(p.ID) === String(productId));
       if (!prod || !isAvailable(prod.Disponible)) return;
+      const isKg = String(prod.Descripcion || "").startsWith("[KG]");
+      const step = isKg ? 0.25 : 1;
+      const addQty = customQty !== null ? Number(customQty) : step;
+      const firstImg = String(prod.Imagen_URL || "").split("|")[0].trim();
 
       const existing = cart.find(item => String(item.ID) === String(productId));
       if (existing) {
-        existing.qty += 1;
+        existing.qty = Number((existing.qty + addQty).toFixed(3));
         if (note) existing.note = note;
       } else {
         cart.push({
           ID: prod.ID,
           Nombre: prod.Nombre,
           Precio_USD: parsePrice(prod.Precio_USD),
-          Imagen_URL: prod.Imagen_URL,
-          qty: 1,
+          Imagen_URL: firstImg,
+          qty: Number(addQty.toFixed(3)),
+          isKg: isKg,
           note: note
         });
       }
@@ -1657,21 +1748,20 @@ updateAdminQRCard();
     function changeCartQty(productId, delta) {
       const idx = cart.findIndex(item => String(item.ID) === String(productId));
       if (idx === -1) return;
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      const step = cart[idx].isKg ? 0.25 : 1;
+      cart[idx].qty = Number((cart[idx].qty + (delta * step)).toFixed(3));
+      if (cart[idx].qty <= 0.001) cart.splice(idx, 1);
       saveCartStorage();
       updateCartUI();
       renderCartModalItems();
     }
 
     function updateCartUI() {
-      const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
+      const totalCount = cart.reduce((acc, item) => acc + (item.isKg ? 1 : item.qty), 0);
       const totalAmount = cart.reduce((acc, item) => acc + (parsePrice(item.Precio_USD) * item.qty), 0);
-
       document.getElementById("cart-badge-count").textContent = totalCount;
       document.getElementById("cart-floating-total").textContent = formatUSD(totalAmount);
       document.getElementById("cart-modal-total").textContent = formatUSD(totalAmount);
-
       const bar = document.getElementById("floating-cart-bar");
       if (totalCount > 0) bar.classList.remove("hidden");
       else bar.classList.add("hidden");
@@ -1685,29 +1775,31 @@ updateAdminQRCard();
     function renderCartModalItems() {
       const container = document.getElementById("cart-items-list");
       const form = document.getElementById("cart-checkout-form");
-
       if (cart.length === 0) {
         container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">Tu carrito está vacío. ¡Agrega productos del catálogo!</div>`;
         form.classList.add("hidden");
         return;
       }
       form.classList.remove("hidden");
-
-      container.innerHTML = cart.map(item => `
+      container.innerHTML = cart.map(item => {
+        const qtyLabel = item.isKg ? `${item.qty.toFixed(2)}kg` : `${item.qty}`;
+        const subTotal = formatUSD(parsePrice(item.Precio_USD) * item.qty);
+        return `
         <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/70">
           <img src="${escapeHtml(item.Imagen_URL || FALLBACK_IMG)}" onerror="this.src='${FALLBACK_IMG}'" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-white" />
           <div class="flex-1 min-w-0">
             <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.Nombre)}</h4>
-            <p class="text-xs font-semibold text-emerald-600">${formatUSD(item.Precio_USD)} c/u</p>
+            <p class="text-xs font-semibold text-emerald-600">${formatUSD(item.Precio_USD)}${item.isKg ? "/kg" : " c/u"} • <b>${subTotal}</b></p>
           </div>
-          <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1">
+          <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1">
             <button onclick="changeCartQty('${escapeHtml(item.ID)}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
-            <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
+            <span class="min-w-[38px] text-center text-[11px] font-extrabold">${qtyLabel}</span>
             <button onclick="changeCartQty('${escapeHtml(item.ID)}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
+
     function printThermalDeliveryNote() {
       if (!cart || cart.length === 0) {
         showToast("El carrito está vacío", "error");
@@ -2029,9 +2121,17 @@ updateAdminQRCard();
         document.getElementById("prod-categoria").value = p.Categoria || "";
         document.getElementById("prod-tipo").value = p.Tipo_Negocio || "";
         document.getElementById("prod-disponible").value = isAvailable(p.Disponible) ? "SI" : "NO";
-        document.getElementById("prod-descripcion").value = p.Descripcion || "";
-        document.getElementById("prod-img-url").value = p.Imagen_URL || "";
-        document.getElementById("prod-img-preview").src = p.Imagen_URL || FALLBACK_IMG;
+                const rawDesc = String(p.Descripcion || "");
+        const isKg = rawDesc.startsWith("[KG]");
+        if (document.getElementById("prod-tipo-venta")) document.getElementById("prod-tipo-venta").value = isKg ? "PESO" : "UNIDAD";
+        document.getElementById("prod-descripcion").value = rawDesc.replace(/^\[KG\]\s*/i, "");
+        const imgs = String(p.Imagen_URL || "").split("|");
+        document.getElementById("prod-img-url").value = imgs[0] || "";
+        document.getElementById("prod-img-preview").src = imgs[0] || FALLBACK_IMG;
+        if (document.getElementById("prod-img-url-2")) document.getElementById("prod-img-url-2").value = imgs[1] || "";
+        if (document.getElementById("prod-img-url-3")) document.getElementById("prod-img-url-3").value = imgs[2] || "";
+        if (document.getElementById("prod-img-url-4")) document.getElementById("prod-img-url-4").value = imgs[3] || "";
+
       } else {
         modeInput.value = "add";
         title.textContent = "+ Nuevo Producto";
@@ -2046,7 +2146,15 @@ updateAdminQRCard();
         document.getElementById("prod-descripcion").value = "";
         document.getElementById("prod-img-url").value = "";
         document.getElementById("prod-img-preview").src = FALLBACK_IMG;
+          if (document.getElementById("prod-tipo-venta")) document.getElementById("prod-tipo-venta").value = "UNIDAD";
+        if (document.getElementById("prod-img-url-2")) document.getElementById("prod-img-url-2").value = "";
+        if (document.getElementById("prod-img-url-3")) document.getElementById("prod-img-url-3").value = "";
+        if (document.getElementById("prod-img-url-4")) document.getElementById("prod-img-url-4").value = "";
+      
       }
+      const cfgAct = storeState.configuracion || {};
+      document.getElementById("prod-peso-wrap")?.classList.toggle("hidden", String(cfgAct.Activar_Peso || "NO").toUpperCase() !== "SI");
+      document.getElementById("prod-galeria-wrap")?.classList.toggle("hidden", String(cfgAct.Activar_Galeria || "NO").toUpperCase() !== "SI");
 
       openModal("product-form-modal");
     }
@@ -2064,8 +2172,14 @@ updateAdminQRCard();
         Nombre: document.getElementById("prod-nombre").value.trim(),
         Categoria: document.getElementById("prod-categoria").value.trim(),
         Precio_USD: parseFloat(document.getElementById("prod-precio").value || 0),
-        Descripcion: document.getElementById("prod-descripcion").value.trim(),
-        Imagen_URL: document.getElementById("prod-img-url").value.trim(),
+                  Descripcion: ((document.getElementById("prod-tipo-venta")?.value === "PESO" ? "[KG] " : "") + document.getElementById("prod-descripcion").value.trim().replace(/^\[KG\]\s*/i, "")),
+          Imagen_URL: [
+            document.getElementById("prod-img-url").value.trim(),
+            document.getElementById("prod-img-url-2")?.value.trim(),
+            document.getElementById("prod-img-url-3")?.value.trim(),
+            document.getElementById("prod-img-url-4")?.value.trim()
+          ].filter(Boolean).join("|"),
+
         Disponible: document.getElementById("prod-disponible").value,
         Tipo_Negocio: document.getElementById("prod-tipo").value.trim()
       };
@@ -2187,6 +2301,8 @@ updateAdminQRCard();
       applyStoreTheme(cfg.Color_Tema || "emerald");
       if (document.getElementById("cfg-cinta-promo")) document.getElementById("cfg-cinta-promo").value = cfg.Cinta_Promo || "";
       if (typeof updateAdminQRCard === "function") updateAdminQRCard();
+        if (document.getElementById("cfg-activar-peso")) document.getElementById("cfg-activar-peso").value = String(cfg.Activar_Peso || "NO").toUpperCase().startsWith("SI") ? "SI" : "NO";
+        if (document.getElementById("cfg-activar-galeria")) document.getElementById("cfg-activar-galeria").value = String(cfg.Activar_Galeria || "NO").toUpperCase().startsWith("SI") ? "SI" : "NO";
 
  }
 
@@ -2214,6 +2330,9 @@ updateAdminQRCard();
         Promo_Imagen_URL: document.getElementById("cfg-promo-url").value.trim(),
                 Activar_COP: document.getElementById("cfg-activar-cop").checked ? "SI" : "NO",
         Tasa_VEN: document.getElementById("cfg-tasa-ven").value.trim(),
+              Activar_Peso: document.getElementById("cfg-activar-peso")?.value || "NO",
+            Activar_Galeria: document.getElementById("cfg-activar-galeria")?.value || "NO",
+      
         Tasa_COP: document.getElementById("cfg-tasa-cop").value.trim(),
         Horario_Atencion: document.getElementById("cfg-horario").value.trim(),
         Telefono_Soporte: document.getElementById("cfg-soporte").value.trim(),
@@ -2613,7 +2732,8 @@ const logoUrl = (row && (row.logoUrl || row.Logos_URL || row.Logo_URL)) ? (row.l
         const locTxt = o.Moneda_Local === "COP"
           ? `$${Math.round(Number(o.Total_Local || 0)).toLocaleString("es-CO")} COP`
           : `Bs. ${Number(o.Total_Local || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-        return `<div class="p-3 rounded-xl border border-amber-200 bg-amber-50/60 space-y-2"><div class="flex items-center justify-between gap-2"><div><span class="inline-block bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">#${oid}</span> <span class="text-xs font-extrabold text-slate-900">${escapeHtml(o.Cliente || "Cliente")}</span><div class="text-[11px] text-slate-500">${escapeHtml(o.Fecha || "")} • ${escapeHtml(o.Hora || "")}</div></div><div class="text-right"><div class="text-sm font-black text-emerald-700">${formatUSD(Number(o.Total_USD || 0))}</div><div class="text-[11px] font-bold text-slate-600">${locTxt}</div></div></div><div class="flex flex-wrap items-center gap-1.5 pt-1"><select id="pay-sel-${oid}" class="flex-1 min-w-[135px] px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800"><option value="Efectivo USD">💵 Efectivo USD</option><option value="Pago Móvil (Bs)">📱 Pago Móvil (Bs)</option><option value="Punto de Venta (Bs)">💳 Punto de Venta (Bs)</option><option value="Efectivo COP">🇨🇴 Efectivo COP</option><option value="Zelle / Binance">🌐 Zelle / Binance</option><option value="Mixto">🔀 Pago Mixto</option></select><button type="button" onclick="confirmPendingSale('${oid}', true)" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow">✅ Cobrar + Nota</button><button type="button" onclick="cancelPendingSale('${oid}')" class="px-2.5 py-2 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">✕</button></div></div>`;
+        return `<div class="p-3 rounded-xl border border-amber-200 bg-amber-50/60 space-y-2"><div class="flex items-center justify-between gap-2"><div><span class="inline-block bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md">#${oid}</span> <span class="text-xs font-extrabold text-slate-900">${escapeHtml(o.Cliente || "Cliente")}</span><div class="text-[11px] text-slate-500">${escapeHtml(o.Fecha || "")} • ${escapeHtml(o.Hora || "")}</div></div><div class="text-right"><div class="text-sm font-black text-emerald-700">${formatUSD(Number(o.Total_USD || 0))}</div><div class="text-[11px] font-bold text-slate-600">${locTxt}</div></div></div><div class="flex flex-wrap items-center gap-1.5 pt-1"><select id="pay-sel-${oid}" class="flex-1 min-w-[135px] px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800"><option value="Efectivo USD">💵 Efectivo USD</option><option value="Pago Móvil (Bs)">📱 Pago Móvil (Bs)</option><option value="Punto de Venta (Bs)">💳 Punto de Venta (Bs)</option><option value="Efectivo COP">🇨🇴 Efectivo COP</option><option value="Zelle / Binance">🌐 Zelle / Binance</option><option value="Mixto">🔀 Pago Mixto</option></select><button type="button" onclick="confirmPendingSale('${oid}', false)" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow">✅ Cobrar</button><button type="button" onclick="confirmPendingSale('${oid}', true)" class="px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow">🖨️ Nota</button>
+<button type="button" onclick="cancelPendingSale('${oid}')" class="px-2.5 py-2 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">✕</button></div></div>`;
       }).join("");
     }
     function setSalesPeriod(period) {
