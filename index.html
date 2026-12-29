@@ -2058,7 +2058,7 @@ updateAdminQRCard();
         const avail = isAvailable(p.Disponible);
         return `
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex gap-3 items-center">
-            (          <img src="${escapeHtml(String(p.Imagen_URL || "").split("|")[0].trim() || FALLBACK_IMG)}" onerror="this.src='${FALLBACK_IMG}'" class="w-14 h-14 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0" />
+   <img src="${escapeHtml(String(p.Imagen_URL || "").split("|")[0].trim() || FALLBACK_IMG)}" onerror="this.src='${FALLBACK_IMG}'" class="w-14 h-14 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0" />
 
 
             <div class="flex-1 min-w-0">
