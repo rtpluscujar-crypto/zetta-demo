@@ -810,14 +810,14 @@
           <input id="prod-img-url" type="text" oninput="syncPreview('prod-img-url','prod-img-preview')" placeholder="URL de imagen o Base64 generado..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
         </div>
       </div>
-        <div id="prod-galeria-wrap" class="hidden bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
-          <label class="block text-xs font-extrabold text-slate-700">📸 Galería Adicional (Hasta 3 fotos extra)</label>
-          <div class="space-y-1.5">
-            <div class="flex gap-1.5 items-center"><input id="prod-img-url-2" type="text" placeholder="Foto 2 (URL o subir)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" /><label class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">📷<input type="file" accept="image/*" onchange="handleImageUpload(this, 'prod-img-url-2', 'prod-img-preview', 'prod-img-info')" class="hidden" /></label></div>
-            <div class="flex gap-1.5 items-center"><input id="prod-img-url-3" type="text" placeholder="Foto 3 (URL o subir)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" /><label class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">📷<input type="file" accept="image/*" onchange="handleImageUpload(this, 'prod-img-url-3', 'prod-img-preview', 'prod-img-info')" class="hidden" /></label></div>
-            <div class="flex gap-1.5 items-center"><input id="prod-img-url-4" type="text" placeholder="Foto 4 (URL o subir)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" /><label class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">📷<input type="file" accept="image/*" onchange="handleImageUpload(this, 'prod-img-url-4', 'prod-img-preview', 'prod-img-info')" class="hidden" /></label></div>
+                <div id="prod-galeria-wrap" class="hidden bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-extrabold text-slate-700">📸 Galería Adicional (Hasta 10 fotos)</label>
+            <button type="button" onclick="addExtraGalleryRow('')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">+ Agregar foto</button>
           </div>
+          <div id="prod-galeria-list" class="space-y-1.5"></div>
         </div>
+
 
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex gap-2">
         <button type="button" onclick="closeModal('product-form-modal')" class="flex-1 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm">Cancelar</button>
@@ -1528,7 +1528,8 @@ updateAdminQRCard();
 
       grid.innerHTML = list.map(p => {
         const avail = isAvailable(p.Disponible);
-        const imgSrc = p.Imagen_URL || FALLBACK_IMG;
+                const imgSrc = String(p.Imagen_URL || "").split("|")[0].trim() || FALLBACK_IMG;
+
                 const cfg = storeState.configuracion || {};
         const copOn = String(cfg.Activar_COP || "NO").trim().toUpperCase() === "SI";
         const tasaCop = parseFloat(cfg.Tasa_COP) || 0;
@@ -1549,7 +1550,8 @@ updateAdminQRCard();
             <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
               <div onclick="openProductDetail('${escapeHtml(p.ID)}')" class="cursor-pointer">
                 <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug line-clamp-2">${escapeHtml(p.Nombre)}</h3>
-                ${p.Descripcion ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(p.Descripcion)}</p>` : ""}
+                            ${p.Descripcion ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(String(p.Descripcion).replace(/^\[KG\]\s*/i, ""))}</p>` : ""}
+
               </div>
               <div class="pt-1 flex items-center justify-between gap-2">
                 <div>
@@ -2056,7 +2058,8 @@ updateAdminQRCard();
         const avail = isAvailable(p.Disponible);
         return `
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex gap-3 items-center">
-            <img src="${escapeHtml(p.Imagen_URL || FALLBACK_IMG)}" onerror="this.src='${FALLBACK_IMG}'" class="w-16 h-16 rounded-xl object-cover bg-slate-100 shrink-0" />
+            (String(p.Imagen_URL || "").split("|")[0].trim() || FALLBACK_IMG)
+
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 truncate max-w-[110px]">${escapeHtml(p.ID)}</span>
@@ -2073,6 +2076,25 @@ updateAdminQRCard();
           </div>
         `;
       }).join("");
+    }
+    function addExtraGalleryRow(val = "") {
+      const box = document.getElementById("prod-galeria-list");
+      if (!box) return;
+      const count = box.querySelectorAll(".extra-gal-input").length;
+      if (count >= 9) return showToast("Máximo 10 fotos en total (1 principal + 9 extra).", "error");
+      const idx = count + 2;
+      const uid = "prod-gal-" + Date.now() + "-" + idx;
+      const row = document.createElement("div");
+      row.className = "flex gap-1.5 items-center";
+      row.innerHTML = `<input id="${uid}" type="text" value="${escapeHtml(val)}" placeholder="Foto ${idx} (URL o subir)" class="extra-gal-input flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" /><label class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">📷<input type="file" accept="image/*" onchange="handleImageUpload(this, '${uid}', 'prod-img-preview', 'prod-img-info')" class="hidden" /></label><button type="button" onclick="this.parentElement.remove()" class="px-2 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">✕</button>`;
+      box.appendChild(row);
+    }
+
+    function renderExtraGalleryInputs(urls = []) {
+      const box = document.getElementById("prod-galeria-list");
+      if (!box) return;
+      box.innerHTML = "";
+      (urls || []).slice(0, 9).forEach(u => addExtraGalleryRow(u));
     }
 
     function openProductForm(productId = null) {
@@ -2132,9 +2154,8 @@ updateAdminQRCard();
         const imgs = String(p.Imagen_URL || "").split("|");
         document.getElementById("prod-img-url").value = imgs[0] || "";
         document.getElementById("prod-img-preview").src = imgs[0] || FALLBACK_IMG;
-        if (document.getElementById("prod-img-url-2")) document.getElementById("prod-img-url-2").value = imgs[1] || "";
-        if (document.getElementById("prod-img-url-3")) document.getElementById("prod-img-url-3").value = imgs[2] || "";
-        if (document.getElementById("prod-img-url-4")) document.getElementById("prod-img-url-4").value = imgs[3] || "";
+        renderExtraGalleryInputs(imgs.slice(1));
+
 
       } else {
         modeInput.value = "add";
@@ -2146,9 +2167,8 @@ updateAdminQRCard();
         document.getElementById("prod-precio").value = "";
         document.getElementById("prod-categoria").value = "";
         document.getElementById("prod-tipo").value = storeState.configuracion.Tipo_Negocio || "";
-        document.getElementById("prod-disponible").value = "SI";
-        document.getElementById("prod-descripcion").value = "";
-        document.getElementById("prod-img-url").value = "";
+        renderExtraGalleryInputs([]);
+
         document.getElementById("prod-img-preview").src = FALLBACK_IMG;
           if (document.getElementById("prod-tipo-venta")) document.getElementById("prod-tipo-venta").value = "UNIDAD";
         if (document.getElementById("prod-img-url-2")) document.getElementById("prod-img-url-2").value = "";
@@ -2181,13 +2201,11 @@ updateAdminQRCard();
         Precio_USD: parseFloat(document.getElementById("prod-precio").value || 0),
                   Descripcion: ((document.getElementById("prod-tipo-venta")?.value === "PESO" ? "[KG] " : "") + document.getElementById("prod-descripcion").value.trim().replace(/^\[KG\]\s*/i, "")),
           Imagen_URL: [
+                      Imagen_URL: [
             document.getElementById("prod-img-url").value.trim(),
-            document.getElementById("prod-img-url-2")?.value.trim(),
-            document.getElementById("prod-img-url-3")?.value.trim(),
-            document.getElementById("prod-img-url-4")?.value.trim()
-          ].filter(Boolean).join("|"),
+            ...Array.from(document.querySelectorAll(".extra-gal-input")).map(el => el.value.trim())
+          ].filter(Boolean).slice(0, 10).join("|"),
 
-        Disponible: document.getElementById("prod-disponible").value,
         Tipo_Negocio: document.getElementById("prod-tipo").value.trim()
       };
 
