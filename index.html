@@ -1052,10 +1052,12 @@
           let dataUrl = canvas.toDataURL("image/jpeg", quality);
 
           // Garantizar que el string Base64 sea menor a 35 KB para Google Sheets
-          while (dataUrl.length > 35 * 1024 && quality > 0.25) {
-            quality -= 0.1;
-            dataUrl = canvas.toDataURL("image/jpeg", quality);
-          }
+                  const maxBytes = String(targetInputId).startsWith("prod-img-url") ? 11 * 1024 : 35 * 1024;
+        while (dataUrl.length > maxBytes && quality > 0.15) {
+          quality -= 0.08;
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+
 
           const sizeKB = (dataUrl.length / 1024).toFixed(1);
           document.getElementById(targetInputId).value = dataUrl;
@@ -2191,6 +2193,10 @@ updateAdminQRCard();
 
       try {
         await apiPost(payload);
+           const idxMem = storeState.productos.findIndex(x => String(x.ID) === String(payload.ID));
+        if (idxMem >= 0) storeState.productos[idxMem] = { ...storeState.productos[idxMem], ...payload };
+        else storeState.productos.unshift(payload);
+     
         closeModal("product-form-modal");
         showToast(mode === "update" ? "Producto actualizado en Google Sheets" : "Producto agregado a Google Sheets", "success");
         setTimeout(() => fetchStoreData(false), 3500);
