@@ -2200,7 +2200,7 @@ updateAdminQRCard();
         Categoria: document.getElementById("prod-categoria").value.trim(),
         Precio_USD: parseFloat(document.getElementById("prod-precio").value || 0),
                   Descripcion: ((document.getElementById("prod-tipo-venta")?.value === "PESO" ? "[KG] " : "") + document.getElementById("prod-descripcion").value.trim().replace(/^\[KG\]\s*/i, "")),
-          Imagen_URL: [
+          
                       Imagen_URL: [
             document.getElementById("prod-img-url").value.trim(),
             ...Array.from(document.querySelectorAll(".extra-gal-input")).map(el => el.value.trim())
