@@ -2305,8 +2305,14 @@ updateAdminQRCard();
       applyStoreTheme(cfg.Color_Tema || "emerald");
       if (document.getElementById("cfg-cinta-promo")) document.getElementById("cfg-cinta-promo").value = cfg.Cinta_Promo || "";
       if (typeof updateAdminQRCard === "function") updateAdminQRCard();
-        if (document.getElementById("cfg-activar-peso")) document.getElementById("cfg-activar-peso").value = String(cfg.Activar_Peso || "NO").toUpperCase().startsWith("SI") ? "SI" : "NO";
-        if (document.getElementById("cfg-activar-galeria")) document.getElementById("cfg-activar-galeria").value = String(cfg.Activar_Galeria || "NO").toUpperCase().startsWith("SI") ? "SI" : "NO";
+                const savedExtra = JSON.parse(localStorage.getItem("zetta_extra_cfg_" + (cfg.Nombre_Negocio || "store")) || "{}");
+        const pesoVal = String(savedExtra.Activar_Peso || cfg.Activar_Peso || "NO").toUpperCase().startsWith("SI") ? "SI" : "NO";
+        const galVal = String(savedExtra.Activar_Galeria || cfg.Activar_Galeria || "NO").toUpperCase().startsWith("SI") ? "SI" : "NO";
+        storeState.configuracion.Activar_Peso = pesoVal;
+        storeState.configuracion.Activar_Galeria = galVal;
+        if (document.getElementById("cfg-activar-peso")) document.getElementById("cfg-activar-peso").value = pesoVal;
+        if (document.getElementById("cfg-activar-galeria")) document.getElementById("cfg-activar-galeria").value = galVal;
+
 
  }
 
@@ -2358,7 +2364,8 @@ updateAdminQRCard();
       try {
             storeState.configuracion.Activar_Peso = payload.Activar_Peso;
         storeState.configuracion.Activar_Galeria = payload.Activar_Galeria;
-  
+          localStorage.setItem("zetta_extra_cfg_" + (storeState.configuracion.Nombre_Negocio || "store"), JSON.stringify({ Activar_Peso: payload.Activar_Peso, Activar_Galeria: payload.Activar_Galeria }));
+
         await apiPost(payload);
         showToast("Configuración guardada en la nube", "success");
         setTimeout(() => fetchStoreData(false), 1200);
