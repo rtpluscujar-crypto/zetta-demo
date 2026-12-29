@@ -2099,9 +2099,10 @@ updateAdminQRCard();
 
             const modalForm = document.getElementById("product-form-modal");
       if (modalForm) {
-        modalForm.querySelectorAll("label, button[type='submit']").forEach(el => {
-          el.textContent = el.textContent.replace(/Producto|Servicio|Inmueble|Vehículo/g, itemLabel);
+                modalForm.querySelectorAll("label, button[type='submit']").forEach(el => {
+          if (!el.querySelector("input")) el.textContent = el.textContent.replace(/Producto|Servicio|Inmueble|Vehículo/g, itemLabel);
         });
+
       }
 
 
@@ -2152,9 +2153,12 @@ updateAdminQRCard();
         if (document.getElementById("prod-img-url-4")) document.getElementById("prod-img-url-4").value = "";
       
       }
-      const cfgAct = storeState.configuracion || {};
-      document.getElementById("prod-peso-wrap")?.classList.toggle("hidden", String(cfgAct.Activar_Peso || "NO").toUpperCase() !== "SI");
-      document.getElementById("prod-galeria-wrap")?.classList.toggle("hidden", String(cfgAct.Activar_Galeria || "NO").toUpperCase() !== "SI");
+            const cfgAct = storeState.configuracion || {};
+      const pesoOn = String(document.getElementById("cfg-activar-peso")?.value || cfgAct.Activar_Peso || "NO").trim().toUpperCase().startsWith("SI");
+      const galOn = String(document.getElementById("cfg-activar-galeria")?.value || cfgAct.Activar_Galeria || "NO").trim().toUpperCase().startsWith("SI");
+      document.getElementById("prod-peso-wrap")?.classList.toggle("hidden", !pesoOn);
+      document.getElementById("prod-galeria-wrap")?.classList.toggle("hidden", !galOn);
+
 
       openModal("product-form-modal");
     }
@@ -2352,6 +2356,9 @@ updateAdminQRCard();
       else if (typeof renderProductsGrid === "function") renderProductsGrid(storeState.productos || []);
 
       try {
+            storeState.configuracion.Activar_Peso = payload.Activar_Peso;
+        storeState.configuracion.Activar_Galeria = payload.Activar_Galeria;
+  
         await apiPost(payload);
         showToast("Configuración guardada en la nube", "success");
         setTimeout(() => fetchStoreData(false), 1200);
