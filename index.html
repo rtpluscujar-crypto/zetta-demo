@@ -1691,7 +1691,10 @@ updateAdminQRCard();
       document.getElementById("detail-note").value = "";
       const btn = document.getElementById("detail-add-btn");
       btn.disabled = !isAvailable(p.Disponible);
-      btn.textContent = isAvailable(p.Disponible) ? "+ Agregar al Carrito" : "Producto Agotado";
+            const tNegDet = String(cfg.Tipo_Negocio || "").toLowerCase();
+      const isCitasDet = /inmobiliaria|concesionario|barber|peluquer|spa|odontolog|gimnasio|servicio/.test(tNegDet);
+      btn.textContent = isAvailable(p.Disponible) ? (isCitasDet ? "📅 Agendar Visita / Cita" : "+ Agregar al Carrito") : "No Disponible";
+
       openModal("product-detail-modal");
     }
 
@@ -1774,6 +1777,13 @@ updateAdminQRCard();
 
     function openCartModal() {
       renderCartModalItems();
+            const tNeg = String((storeState.configuracion || {}).Tipo_Negocio || "").toLowerCase();
+      const isCitas = /inmobiliaria|concesionario|barber|peluquer|spa|odontolog|gimnasio|servicio/.test(tNeg);
+      const cTitle = document.querySelector("#cart-modal h3");
+      const cSubmit = document.querySelector("#cart-checkout-form button[type='submit']");
+      if (cTitle) cTitle.textContent = isCitas ? "📅 Tus Visitas / Citas" : "🛒 Tu Carrito";
+      if (cSubmit) cSubmit.textContent = isCitas ? "📲 Solicitar Cita por WhatsApp" : "📲 Enviar Pedido por WhatsApp";
+
       openModal("cart-modal");
     }
 
